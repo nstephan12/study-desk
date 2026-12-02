@@ -1,0 +1,1323 @@
+<title>Infra Study Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: engineering-drawing desk. Fixed left rail (progress + nav), work surface on a faint grid. Phone: rail becomes a top bar with scrolling tabs. */
+:root {
+  --bg: #F2F4F3;
+  --surface: #FFFFFF;
+  --surface-2: #E8ECEB;
+  --line: #D3DAD8;
+  --ink: #15201F;
+  --ink-2: #4B5958;
+  --ink-3: #6F7D7C;
+  --accent: #0E5E66;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D6E8E9;
+  --signal: #E3A92B;
+  --signal-soft: #FBEFD2;
+  --good: #2F7D4F;
+  --good-soft: #DCEFE2;
+  --warn: #A5561C;
+  --warn-soft: #F7E3D2;
+  --grid: rgba(14, 94, 102, 0.06);
+  --shadow: 0 1px 2px rgba(21, 32, 31, 0.06), 0 4px 16px rgba(21, 32, 31, 0.05);
+  --f-display: 'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --f-body: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F1716; --surface: #172221; --surface-2: #1F2C2B; --line: #2C3B3A;
+    --ink: #E6EEED; --ink-2: #A9B8B6; --ink-3: #849492;
+    --accent: #5FB7BE; --accent-ink: #0B1615; --accent-soft: #1E3A3C;
+    --signal: #EDBB4E; --signal-soft: #3A3018; --good: #6CC08D; --good-soft: #1C3527;
+    --warn: #E59A62; --warn-soft: #3B2718; --grid: rgba(95, 183, 190, 0.05);
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F1716; --surface: #172221; --surface-2: #1F2C2B; --line: #2C3B3A;
+  --ink: #E6EEED; --ink-2: #A9B8B6; --ink-3: #849492;
+  --accent: #5FB7BE; --accent-ink: #0B1615; --accent-soft: #1E3A3C;
+  --signal: #EDBB4E; --signal-soft: #3A3018; --good: #6CC08D; --good-soft: #1C3527;
+  --warn: #E59A62; --warn-soft: #3B2718; --grid: rgba(95, 183, 190, 0.05);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: 264px 1fr; min-height: 100%; }
+.rail {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface);
+  border-right: 1px solid var(--line); padding-block: 24px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.brand { display: flex; flex-direction: column; gap: 2px; }
+.brand b { font: 800 22px/1.05 var(--f-display); font-stretch: 118%; letter-spacing: -0.01em; }
+.brand span { font: 500 11px/1.4 var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; }
+.railprog { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.railprog .big { font: 700 30px/1 var(--f-display); font-stretch: 112%; }
+.railprog .big small { font: 500 14px var(--f-mono); color: var(--ink-3); }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s ease; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 8px;
+  text-decoration: none; color: var(--ink-2); font-weight: 500;
+}
+.nav a:hover { background: var(--surface-2); color: var(--ink); }
+.nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.nav .count { font: 500 12px var(--f-mono); color: var(--ink-3); }
+.sync { margin-top: auto; font-size: 12px; color: var(--ink-3); display: flex; gap: 8px; align-items: flex-start; }
+.sync .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); margin-top: 5px; flex: none; }
+.sync.on .dot { background: var(--good); }
+
+main { padding-block: 32px 64px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); min-width: 0; }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.eyebrow { font: 500 12px var(--f-mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; }
+h1 { font: 750 34px/1.1 var(--f-display); font-stretch: 115%; margin: 4px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font: 700 19px/1.25 var(--f-display); font-stretch: 110%; margin: 0; }
+h3 { font: 600 15px/1.35 var(--f-body); margin: 0; }
+.sub { color: var(--ink-2); margin: 6px 0 0; max-width: 64ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; box-shadow: var(--shadow); }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g32 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat .k { font: 500 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; }
+.stat .v { font: 700 30px/1.05 var(--f-display); font-stretch: 112%; }
+.stat .d { font-size: 13px; color: var(--ink-2); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font: 500 12px var(--f-mono); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.sig { background: var(--signal-soft); color: var(--warn); }
+.pill.acc { background: var(--accent-soft); color: var(--accent); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+.btn.sm { padding: 4px 10px; font-size: 13px; }
+.btn.danger:hover { border-color: var(--warn); color: var(--warn); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spread { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font: 500 12px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+input[type=text], input[type=date], input[type=search], select, textarea {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 0;
+}
+textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+.empty { padding: 28px; text-align: center; color: var(--ink-2); border: 1px dashed var(--line); border-radius: var(--r); background: var(--surface); }
+
+/* tracker heatmap */
+.heat { display: grid; grid-template-columns: 34px repeat(5, minmax(0, 1fr)); gap: 4px; }
+.heat .wk { font: 500 11px var(--f-mono); color: var(--ink-3); display: flex; align-items: center; }
+.heat button {
+  height: 22px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; padding: 0;
+}
+.heat button.done { background: var(--accent); border-color: var(--accent); }
+.heat button.next { border: 2px solid var(--signal); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); background: var(--surface-2); }
+.legend i.done { background: var(--accent); border-color: var(--accent); }
+.legend i.next { border: 2px solid var(--signal); }
+.phases { display: flex; flex-direction: column; gap: 10px; }
+.phase { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; }
+.phase .nm { font-size: 13px; }
+.phase .pc { font: 500 12px var(--f-mono); color: var(--ink-3); text-align: right; }
+.phase .bar { grid-column: 1 / -1; height: 6px; }
+
+/* next session */
+.next-card { display: flex; flex-direction: column; gap: 12px; border-left: 4px solid var(--signal); }
+.res { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.res li { font-size: 14px; }
+.res .g { color: var(--ink-3); font-style: italic; }
+
+/* plan */
+.week { padding: 0; overflow: hidden; }
+.week > summary {
+  list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+}
+.week > summary::-webkit-details-marker { display: none; }
+.week .wnum { font: 700 13px var(--f-mono); color: var(--accent); }
+.week .wnum b { display: block; font: 750 26px/1 var(--f-display); font-stretch: 112%; color: var(--ink); }
+.week .wbody { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.week .wbody .meta { font-size: 13px; color: var(--ink-2); }
+.week .wbar { width: 110px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.week .wbar .bar { width: 100%; }
+.sess { border-top: 1px solid var(--line); padding: 16px 20px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; }
+.sess.isdone .stitle { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.check {
+  width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--line); background: var(--surface); cursor: pointer;
+  display: grid; place-items: center; padding: 0; margin-top: 1px;
+}
+.check svg { width: 16px; height: 16px; opacity: 0; }
+.check[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.check[aria-checked="true"] svg { opacity: 1; }
+.check svg path { stroke: var(--accent-ink); }
+.sbody { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stitle { font-weight: 600; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.lbl { font: 500 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.task { font-size: 14px; color: var(--ink-2); margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* notes */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; flex-direction: column; gap: 8px; }
+.item .body { white-space: pre-wrap; color: var(--ink-2); font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.item .meta { font: 500 12px var(--f-mono); color: var(--ink-3); }
+
+/* flashcards */
+.study { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+.card3d { perspective: 1200px; }
+.flash {
+  position: relative; min-height: 260px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+  cursor: pointer; transform-style: preserve-3d; transition: transform .45s ease; width: 100%; padding: 0; text-align: left;
+}
+.flash.flipped { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; padding: 28px; display: flex; flex-direction: column; gap: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow-y: auto; }
+.face.back { transform: rotateY(180deg); background: var(--accent-soft); border-radius: 14px; }
+.face .tag { font: 500 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; }
+.face .q { font: 700 26px/1.2 var(--f-display); font-stretch: 108%; text-wrap: balance; margin: auto 0; overflow-wrap: anywhere; }
+.face .a { font-size: 17px; line-height: 1.55; margin: auto 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grade .btn { padding: 12px; flex-direction: column; gap: 2px; }
+.grade .btn small { font: 400 11px var(--f-mono); color: var(--ink-3); }
+.boxes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.boxes div { text-align: center; padding: 10px 4px; border-radius: 8px; background: var(--surface-2); }
+.boxes b { display: block; font: 700 22px var(--f-display); }
+.boxes span { font: 500 11px var(--f-mono); color: var(--ink-3); }
+.kbd { font: 500 11px var(--f-mono); border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; border-radius: 4px; color: var(--ink-3); }
+
+/* resources */
+.rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rgroup ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); width: min(560px, calc(100vw - 32px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(10, 20, 20, 0.45); }
+dialog form { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; transition: all .25s ease; pointer-events: none; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+dialog.wide { width: min(860px, calc(100vw - 32px)); }
+dialog { max-height: calc(100vh - 48px); }
+dialog form { max-height: calc(100vh - 48px); overflow-y: auto; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hint { font-size: 12px; color: var(--ink-3); margin: 0; }
+.ai { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ai .who { font: 500 11px var(--f-mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
+.ai .txt { white-space: pre-wrap; font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.ai .err { font-size: 13px; color: var(--warn); margin: 0; }
+.wchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wchips .chip { min-width: 40px; text-align: center; font-family: var(--f-mono); }
+.wchips .chip.has { border-color: var(--accent); }
+.trend { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; align-items: end; height: 96px; }
+.trend div { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.trend i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); min-height: 2px; }
+.trend i.none { background: var(--line); }
+.trend span { font: 500 10px var(--f-mono); color: var(--ink-3); }
+.rv { display: flex; flex-direction: column; gap: 4px; }
+.rv p { margin: 0; white-space: pre-wrap; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kv div { display: flex; flex-direction: column; gap: 2px; }
+.kv b { font: 700 22px var(--f-display); font-variant-numeric: tabular-nums; }
+.kv span { font: 500 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+@media (max-width: 960px) {
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g32 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+  .rail {
+    position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 5; flex-direction: column; gap: 10px; padding-block: 12px 8px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .railprog, .sync { display: none; }
+  .brand { flex-direction: row; align-items: baseline; gap: 10px; }
+  .nav { flex-direction: row; overflow-x: auto; gap: 4px; }
+  .nav a { flex: none; padding: 7px 12px; }
+  .nav .count { display: none; }
+  main { padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .g2, .cols, .rgrid, .fgrid { grid-template-columns: minmax(0, 1fr); }
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h1 { font-size: 27px; }
+  .week > summary { grid-template-columns: 44px minmax(0, 1fr); }
+  .week .wbar { grid-column: 2; width: 100%; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><b>Infra Study Desk</b><span>Infra · Energy · Industrials</span></div>
+    <div class="railprog" aria-label="Overall progress">
+      <div class="big" id="railBig">0<small> / 80 sessions</small></div>
+      <div class="bar"><i id="railBar" style="width:0%"></i></div>
+      <div style="font-size:12px;color:var(--ink-2)" id="railNext">Next: Day 1</div>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#plan" data-view="plan">Study plan <span class="count" id="cPlan"></span></a>
+      <a href="#notes" data-view="notes">Session notes <span class="count" id="cNotes"></span></a>
+      <a href="#cards" data-view="cards">Flashcards <span class="count" id="cCards"></span></a>
+      <a href="#questions" data-view="questions">Questions <span class="count" id="cQs"></span></a>
+      <a href="#review" data-view="review">Weekly review <span class="count" id="cRev"></span></a>
+      <a href="#models" data-view="models">Models <span class="count" id="cModels"></span></a>
+      <a href="#deals" data-view="deals">Deal log <span class="count" id="cDeals"></span></a>
+      <a href="#resources" data-view="resources">Resources</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+    <div class="sync" id="sync"><span class="dot"></span><span id="syncText">Loading…</span></div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="appdata" type="application/json">{"W":[{"n":1,"title":"Accounting From Zero","phase":"Phase 1 · Foundations","goal":"Understand the three financial statements and how they connect."},{"n":2,"title":"Time Value of Money and Returns","phase":"Phase 1 · Foundations","goal":"Master the math every infrastructure investor uses daily."},{"n":3,"title":"Valuation Building Blocks","phase":"Phase 1 · Foundations","goal":"Know what “value” means and how discount rates are set."},{"n":4,"title":"What Infrastructure Investing Is","phase":"Phase 2 · Industry","goal":"Understand the asset class, its strategies and how funds work."},{"n":5,"title":"Key Players, Funds and Careers","phase":"Phase 2 · Industry","goal":"Know the biggest firms, what they buy and who does what."},{"n":6,"title":"Energy Infrastructure I: Power and Utilities","phase":"Phase 3 · Sectors","goal":"Understand how electricity is made, moved, priced and regulated."},{"n":7,"title":"Energy Infrastructure II and Industrials","phase":"Phase 3 · Sectors","goal":"Cover midstream, digital, transport and industrials."},{"n":8,"title":"Financing Infrastructure","phase":"Phase 4 · Financing","goal":"Understand how infrastructure deals are funded and how debt is sized."},{"n":9,"title":"Valuation I: The Core Methods","phase":"Phase 5 · Valuation","goal":"Run comps, precedents and a DCF the way bankers do."},{"n":10,"title":"Valuation II: Infrastructure-Specific","phase":"Phase 5 · Valuation","goal":"Value regulated utilities and contracted assets."},{"n":11,"title":"Modeling I: Three-Statement Model","phase":"Phase 6 · Modeling","goal":"Build an integrated model that balances."},{"n":12,"title":"Modeling II: LBO","phase":"Phase 6 · Modeling","goal":"Build an LBO and pass a timed 1-hour test."},{"n":13,"title":"Modeling III: Project Finance Model","phase":"Phase 6 · Modeling","goal":"Build a simple solar project finance model."},{"n":14,"title":"Deal Lifecycle and Deal Analysis","phase":"Phase 7 · Deals","goal":"Walk a deal from sourcing to exit and analyze it like an investor."},{"n":15,"title":"Market Landscape With PitchBook","phase":"Phase 8 · Market","goal":"Describe the current market with real data."},{"n":16,"title":"Deal Write-Ups and Interview Readiness","phase":"Phase 9 · Write-ups","goal":"Write and pitch deals clearly."}],"sessions":[{"n":1,"week":1,"topic":"Orientation","res":[{"t":"Guide §1 (what the three verticals are)","g":1},{"t":"M&I: Infrastructure Private Equity guide","u":"https://mergersandinquisitions.com/infrastructure-private-equity/"}],"task":"Skim the M&I guide intro. Set up your notes system and glossary. Write: why do I want this field? (3 sentences)"},{"n":2,"week":1,"topic":"Income statement & balance sheet","res":[{"t":"Investopedia: Financial Statements","u":"https://www.investopedia.com/terms/f/financial-statements.asp"},{"t":"Investopedia: Income Statement","u":"https://www.investopedia.com/terms/i/incomestatement.asp"},{"t":"Investopedia: Balance Sheet","u":"https://www.investopedia.com/terms/b/balancesheet.asp"}],"task":"Define revenue, operating expenses, EBIT, net income, assets, liabilities, equity."},{"n":3,"week":1,"topic":"Cash flow statement","res":[{"t":"Investopedia: Cash Flow Statement","u":"https://www.investopedia.com/terms/c/cashflowstatement.asp"},{"t":"CFI: Read Financial Statements (free course)","u":"https://corporatefinanceinstitute.com/course/learn-to-read-financial-statements-free-course/"}],"task":"Start the free CFI course (first modules). Explain why net income ≠ cash."},{"n":4,"week":1,"topic":"How the statements link","res":[{"t":"CFI: Read Financial Statements (free course)","u":"https://corporatefinanceinstitute.com/course/learn-to-read-financial-statements-free-course/"},{"t":"Khan Academy: Finance & Capital Markets","u":"https://www.khanacademy.org/economics-finance-domain/core-finance"}],"task":"Finish CFI modules. Draw the links: net income → cash flow → balance sheet cash."},{"n":5,"week":1,"topic":"EBITDA & free cash flow","res":[{"t":"Investopedia: EBITDA","u":"https://www.investopedia.com/terms/e/ebitda.asp"},{"t":"Investopedia: Free Cash Flow","u":"https://www.investopedia.com/terms/f/freecashflow.asp"}],"task":"Checkpoint: explain EBITDA vs. free cash flow and why capex matters so much in infrastructure."},{"n":6,"week":2,"topic":"Time value of money","res":[{"t":"Investopedia: Time Value of Money","u":"https://www.investopedia.com/terms/t/timevalueofmoney.asp"},{"t":"Khan Academy: Finance & Capital Markets","u":"https://www.khanacademy.org/economics-finance-domain/core-finance"}],"task":"Calculate by hand: $100 received in 5 years at 8% is worth how much today?"},{"n":7,"week":2,"topic":"NPV and discount rates","res":[{"t":"Investopedia: NPV","u":"https://www.investopedia.com/terms/n/npv.asp"}],"task":"Build a 5-year NPV in Excel with =NPV() and by hand with discount factors."},{"n":8,"week":2,"topic":"IRR","res":[{"t":"Investopedia: IRR","u":"https://www.investopedia.com/terms/i/irr.asp"},{"t":"Wall Street Prep: IRR","u":"https://www.wallstreetprep.com/knowledge/irr-internal-rate-of-return/"}],"task":"Compute an IRR in Excel; check that NPV at that IRR equals zero."},{"n":9,"week":2,"topic":"IRR vs. MOIC vs. cash yield","res":[{"t":"Guide §10.1 (return metrics)","g":1},{"t":"Wall Street Prep: IRR","u":"https://www.wallstreetprep.com/knowledge/irr-internal-rate-of-return/"}],"task":"Make a table of 3 investments with the same MOIC but different IRRs. Explain why timing matters."},{"n":10,"week":2,"topic":"Excel essentials","res":[{"t":"Wall Street Prep: Excel Shortcuts","u":"https://www.wallstreetprep.com/knowledge/excel-shortcuts/"},{"t":"Exceljet (formula reference)","u":"https://exceljet.net/"}],"task":"Learn 15 shortcuts, XNPV/XIRR, data tables, absolute references. Checkpoint: redo Day 2–3 with no mouse."},{"n":11,"week":3,"topic":"Enterprise value vs. equity value","res":[{"t":"Investopedia: Enterprise Value","u":"https://www.investopedia.com/terms/e/enterprisevalue.asp"}],"task":"Write the bridge: equity value + debt − cash = enterprise value. Find both for one listed utility."},{"n":12,"week":3,"topic":"Multiples","res":[{"t":"Investopedia: EV/EBITDA","u":"https://www.investopedia.com/terms/e/ev-ebitda.asp"},{"t":"Investopedia: P/E Ratio","u":"https://www.investopedia.com/terms/p/price-earningsratio.asp"}],"task":"Explain when to use EV/EBITDA vs. P/E. Why do utilities often use P/E?"},{"n":13,"week":3,"topic":"Cost of capital","res":[{"t":"Investopedia: CAPM","u":"https://www.investopedia.com/terms/c/capm.asp"},{"t":"Investopedia: WACC","u":"https://www.investopedia.com/terms/w/wacc.asp"},{"t":"Wall Street Prep: WACC","u":"https://www.wallstreetprep.com/knowledge/wacc/"}],"task":"Compute a WACC with made-up inputs. Why is a utility’s WACC (~5–6%) so low?"},{"n":14,"week":3,"topic":"Valuation mindset (Damodaran)","res":[{"t":"Damodaran: Valuation Online Class (free)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/webcastvalonline.htm"},{"t":"YouTube: Aswath Damodaran","u":"https://www.youtube.com/@AswathDamodaranonValuation"}],"task":"Watch the first session of Damodaran’s free online valuation class. Note his “intrinsic vs. relative” framing."},{"n":15,"week":3,"topic":"Capital structure & leverage","res":[{"t":"Investopedia: Capital Structure","u":"https://www.investopedia.com/terms/c/capitalstructure.asp"},{"t":"Guide §10.5 (leverage norms)","g":1}],"task":"Checkpoint: explain why stable cash flows support more debt, and how debt boosts equity IRR."},{"n":16,"week":4,"topic":"Defining infrastructure","res":[{"t":"Investopedia: Infrastructure","u":"https://www.investopedia.com/terms/i/infrastructure.asp"},{"t":"Guide §1.1–1.4","g":1},{"t":"M&I: Infrastructure Private Equity guide","u":"https://mergersandinquisitions.com/infrastructure-private-equity/"}],"task":"List the 7 characteristics of infrastructure. Compare infra vs. PE vs. real estate."},{"n":17,"week":4,"topic":"Strategies & risk/return","res":[{"t":"M&I: Infrastructure Private Equity guide","u":"https://mergersandinquisitions.com/infrastructure-private-equity/"},{"t":"M&I: Private Equity Strategies","u":"https://mergersandinquisitions.com/private-equity-strategies/"},{"t":"Guide §3","g":1}],"task":"Core vs. core-plus vs. value-add vs. opportunistic: one example asset each, with target returns."},{"n":18,"week":4,"topic":"How assets make money","res":[{"t":"Guide §4","g":1},{"t":"M&I: Power & Utilities Investment Banking","u":"https://mergersandinquisitions.com/power-utilities-investment-banking/"}],"task":"Regulated vs. contracted vs. GDP-linked vs. merchant. Rank a water utility, airport and wind farm by risk."},{"n":19,"week":4,"topic":"Fund structures & economics","res":[{"t":"Investopedia: Limited Partnership","u":"https://www.investopedia.com/terms/l/limitedpartnership.asp"},{"t":"Investopedia: General Partner","u":"https://www.investopedia.com/terms/g/generalpartner.asp"},{"t":"Investopedia: Carried Interest","u":"https://www.investopedia.com/terms/c/carriedinterest.asp"},{"t":"Guide §2.3","g":1}],"task":"Explain closed-end vs. open-end funds, management fee, carry, hurdle and co-investment."},{"n":20,"week":4,"topic":"Market size and trends","res":[{"t":"McKinsey: Global Private Markets Report 2026, Infrastructure","u":"https://www.mckinsey.com/industries/private-capital/our-insights/global-private-markets-report/infrastructure"},{"t":"Ropes & Gray: Infrastructure Market Report (Oct 2026, PDF)","u":"https://www.ropesgray.com/en/-/media/files/alerts/2026/10/infrastructure-market-report-october-2026.pdf"}],"task":"Checkpoint: write 5 bullets on where infrastructure fundraising and deal activity are heading."},{"n":21,"week":5,"topic":"The biggest managers","res":[{"t":"Infrastructure Investor 100 (largest fundraisers)","u":"https://www.infrastructureinvestor.com/infrastructure-investor-100"},{"t":"IPE Real Assets: Top 100 Infra Managers 2025 (by AUM)","u":"https://realassets.ipe.com/top-100-infra-managers/top-100-infrastructure-investment-managers-2025/10131406.article"}],"task":"Start your firm tracker: top 20 managers, capital raised or AUM, HQ. Note why the two rankings differ."},{"n":22,"week":5,"topic":"Firm deep dives","res":[{"t":"Global Infrastructure Partners (BlackRock)","u":"https://www.global-infra.com/"},{"t":"Brookfield Infrastructure","u":"https://www.brookfield.com/our-businesses/infrastructure"},{"t":"KKR Infrastructure","u":"https://www.kkr.com/invest/infrastructure"},{"t":"Stonepeak","u":"https://stonepeak.com/"},{"t":"Macquarie Asset Management","u":"https://www.macquarie.com/us/en/about/company/macquarie-asset-management.html"},{"t":"IFM Investors","u":"https://www.ifminvestors.com/"}],"task":"For 6 firms: strategy, sectors, 2 notable deals. Add to the tracker."},{"n":23,"week":5,"topic":"Who does what","res":[{"t":"Guide §12","g":1},{"t":"M&I: Infrastructure Investment Banking","u":"https://mergersandinquisitions.com/infrastructure-investment-banking-group/"},{"t":"M&I: Project Finance Jobs","u":"https://mergersandinquisitions.com/project-finance-jobs/"}],"task":"Map the deal team, asset management, capital markets, bankers, lenders and advisors."},{"n":24,"week":5,"topic":"PitchBook: fund and investor screens","res":[{"t":"PitchBook Playbook, workflows 1–2 (this doc)","g":1}],"task":"Screen infrastructure funds raised since 2023; save the list. Pull 5 LPs that invest in infra."},{"n":25,"week":5,"topic":"Listen and reflect","res":[{"t":"Podcast: The Infrastructure Investor Podcast","u":"https://podcasts.apple.com/podcast/id1768817670"},{"t":"Infrastructure Investor (news)","u":"https://www.infrastructureinvestor.com/"}],"task":"Checkpoint: listen to one podcast episode. Pick 3 target firms and explain why each."},{"n":26,"week":6,"topic":"How electricity works","res":[{"t":"EIA: Electricity Explained","u":"https://www.eia.gov/energyexplained/electricity/"},{"t":"EIA: Delivery to Consumers (grid)","u":"https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php"},{"t":"YouTube: Practical Engineering (grid & infrastructure explainers)","u":"https://www.youtube.com/@PracticalEngineeringChannel"}],"task":"Sketch generation → transmission → distribution. Define capacity factor and load."},{"n":27,"week":6,"topic":"Wholesale power markets","res":[{"t":"FERC: Introductory Guide to Electricity Markets","u":"https://www.ferc.gov/introductory-guide-electricity-markets-regulated-federal-energy-regulatory-commission"},{"t":"ISO New England: How Prices Are Set","u":"https://www.iso-ne.com/about/what-we-do/how-resources-are-selected-and-prices-are-set"},{"t":"FERC: Wholesale Electricity Markets Overview","u":"https://www.ferc.gov/wholesale-electricity-markets-overview-and-guide"}],"task":"Explain day-ahead vs. real-time markets, capacity markets and how prices clear."},{"n":28,"week":6,"topic":"Regulated utilities and rate base","res":[{"t":"M&I: Power & Utilities Investment Banking","u":"https://mergersandinquisitions.com/power-utilities-investment-banking/"},{"t":"Guide §4.1, §7.5","g":1}],"task":"Write the revenue requirement formula. Explain why rate base growth = earnings growth."},{"n":29,"week":6,"topic":"Renewables and storage economics","res":[{"t":"Lazard: Levelized Cost of Energy+","u":"https://www.lazard.com/research-insights/levelized-cost-of-energyplus/"},{"t":"M&I: Renewable Energy Investment Banking","u":"https://mergersandinquisitions.com/renewable-energy-investment-banking/"},{"t":"Guide §7.2–7.3","g":1}],"task":"Compare LCOE of solar, wind, gas and storage. What is a PPA and why does it matter?"},{"n":30,"week":6,"topic":"The power demand story","res":[{"t":"Podcast: Catalyst with Shayle Kann","u":"https://www.canarymedia.com/podcasts/catalyst-with-shayle-kann"},{"t":"Utility Dive (daily power & utility news)","u":"https://www.utilitydive.com/"}],"task":"Checkpoint: one episode on data center power demand. Write a 1-paragraph view on who benefits."},{"n":31,"week":7,"topic":"Midstream oil & gas","res":[{"t":"Investopedia: Midstream","u":"https://www.investopedia.com/terms/m/midstream.asp"},{"t":"Investopedia: MLP","u":"https://www.investopedia.com/terms/m/mlp.asp"},{"t":"M&I: Oil & Gas Private Equity (midstream)","u":"https://mergersandinquisitions.com/oil-gas-private-equity/"},{"t":"Guide §7.6","g":1}],"task":"Explain take-or-pay, MVCs and volume vs. commodity risk."},{"n":32,"week":7,"topic":"Digital infrastructure","res":[{"t":"Guide §6.2","g":1},{"t":"PitchBook: Q2 2026 Digital Infrastructure Funds Update","u":"https://pitchbook.com/news/reports/q2-2026-pitchbook-analyst-note-digital-infrastructure-funds-update"}],"task":"Data centers vs. towers vs. fiber: revenue model and 2 key metrics each."},{"n":33,"week":7,"topic":"Transport, water, social infra","res":[{"t":"Guide §6.1, §6.3–6.5","g":1}],"task":"One-line business model and main risk for toll roads, airports, ports, water and PPPs."},{"n":34,"week":7,"topic":"Industrials","res":[{"t":"M&I: Industrials Investment Banking","u":"https://mergersandinquisitions.com/industrials-investment-banking/"},{"t":"Guide §8","g":1}],"task":"List 5 industrials sub-sectors and what makes an “infrastructure-like” industrial."},{"n":35,"week":7,"topic":"Sector M&A landscape","res":[{"t":"BCG: The New Rules of M&A in Power & Utilities (2026)","u":"https://www.bcg.com/publications/2026/the-new-rules-of-m-and-a-in-power-and-utilities"},{"t":"Deloitte: Power & Utilities M&A 2026 Midyear Update","u":"https://www.deloitte.com/us/en/insights/industry/power-and-utilities/power-utilities-mergers-and-acquisitions-2026-midyear-update.html"},{"t":"Chambers: Energy & Infrastructure M&A 2026 (USA)","u":"https://chambers.com/practice-guides/guides/energy-infrastructure-ma-2026/usa/trends-and-developments"}],"task":"Checkpoint: 5 bullets on what is driving power and utilities M&A in 2026."},{"n":36,"week":8,"topic":"Project finance basics","res":[{"t":"Investopedia: Project Finance","u":"https://www.investopedia.com/terms/p/projectfinance.asp"},{"t":"Investopedia: Non-Recourse Debt","u":"https://www.investopedia.com/terms/n/nonrecoursedebt.asp"},{"t":"M&I: Project Finance","u":"https://mergersandinquisitions.com/project-finance/"}],"task":"Explain SPVs, non-recourse debt and why lenders care about contracts."},{"n":37,"week":8,"topic":"Project finance course, part 1","res":[{"t":"Wall Street Prep: Free Project Finance Course","u":"https://www.wallstreetprep.com/knowledge/demystifying-project-finance"},{"t":"WSP: Risks in Project Finance","u":"https://www.wallstreetprep.com/knowledge/risks-in-project-finance/"}],"task":"Watch the free WSP course videos. List the main risks and who carries each."},{"n":38,"week":8,"topic":"CFADS, DSCR and debt sizing","res":[{"t":"WSP: Cash Available for Debt Service","u":"https://www.wallstreetprep.com/knowledge/cash-available-for-debt-service-cads/"},{"t":"WSP: DSCR","u":"https://www.wallstreetprep.com/knowledge/dscr-debt-service-coverage-ratio/"},{"t":"WSP: Debt Sizing in Project Finance","u":"https://www.wallstreetprep.com/knowledge/debt-sizing-in-project-finance/"},{"t":"Forvis Mazars: Free Modelling Tutorials (CFADS, DSCR)","u":"https://financialmodelling.forvismazars.com/top-5-financial-modelling-tutorials/"}],"task":"By hand: CFADS $150, target DSCR 1.5x → max debt service $100. Size debt over 5 years."},{"n":39,"week":8,"topic":"Tax equity and US tax credits","res":[{"t":"Norton Rose Fulbright: Partnership Flips (tax equity)","u":"https://www.projectfinance.law/publications/2021/february/partnership-flips"},{"t":"Guide §7.2 policy note","g":1}],"task":"Explain a partnership flip in 4 sentences; note how 2025 law changed wind and solar credits."},{"n":40,"week":8,"topic":"PPPs and concessions","res":[{"t":"Investopedia: Public-Private Partnerships","u":"https://www.investopedia.com/terms/p/public-private-partnerships.asp"},{"t":"Guide §5.3, §11","g":1}],"task":"Checkpoint: explain availability payments vs. demand risk, and DBFOM."},{"n":41,"week":9,"topic":"Trading comparables","res":[{"t":"Investopedia: Comparable Company Analysis","u":"https://www.investopedia.com/terms/c/comparable-company-analysis-cca.asp"},{"t":"Your deck: Blackstone × TXNM case study","u":"https://claude.ai/artifact/RvoGz7BDyKfo4VXLwXRjnA"},{"t":"Deck slide 12","g":1}],"task":"Rebuild the TXNM peer table in Excel from the deck. Compute median multiples."},{"n":42,"week":9,"topic":"Precedent transactions","res":[{"t":"Wall Street Prep: Precedent Transactions","u":"https://www.wallstreetprep.com/knowledge/precedent-transaction-analysis/"},{"t":"Deck slide 13","g":1}],"task":"Explain why precedents imply higher values than comps (control premium)."},{"n":43,"week":9,"topic":"Discounted cash flow","res":[{"t":"Investopedia: DCF","u":"https://www.investopedia.com/terms/d/dcf.asp"},{"t":"Wall Street Prep: DCF Model in 6 Steps","u":"https://www.wallstreetprep.com/knowledge/dcf-model-training-6-steps-building-dcf-model-excel/"},{"t":"Investopedia: Terminal Value","u":"https://www.investopedia.com/terms/t/terminalvalue.asp"}],"task":"Build a simple 5-year DCF with a terminal value both ways (exit multiple and perpetuity growth)."},{"n":44,"week":9,"topic":"Damodaran on DCF","res":[{"t":"Damodaran: Valuation Online Class (free)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/webcastvalonline.htm"},{"t":"M&I: DCF Model Guide","u":"https://mergersandinquisitions.com/dcf-model/"}],"task":"Watch the DCF sessions. Note his checks on growth and reinvestment."},{"n":45,"week":9,"topic":"Football field and fairness opinions","res":[{"t":"TXNM merger proxy (DEFM14A)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000114036125026615/ny20050483x2_defm14a.htm"},{"t":"Deck slides 14–16","g":1}],"task":"Checkpoint: read the “Opinion of Wells Fargo” section; redraw the football field yourself."},{"n":46,"week":10,"topic":"Valuing a utility","res":[{"t":"M&I: Power & Utilities Investment Banking","u":"https://mergersandinquisitions.com/power-utilities-investment-banking/"},{"t":"Investopedia: Dividend Discount Model","u":"https://www.investopedia.com/terms/d/ddm.asp"},{"t":"Deck slide 17","g":1}],"task":"Explain P/E, EV/rate base and dividend discount approaches for utilities."},{"n":47,"week":10,"topic":"Project vs. equity IRR","res":[{"t":"WSP: Project Finance Model Structure","u":"https://www.wallstreetprep.com/knowledge/project-finance-model-structure/"},{"t":"Guide §10.3","g":1}],"task":"Show how leverage turns a 7% project IRR into a higher equity IRR."},{"n":48,"week":10,"topic":"Asset metrics and data","res":[{"t":"Damodaran: Industry Data (multiples, betas, WACC)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html"},{"t":"Guide §10.2","g":1}],"task":"Pull EV/EBITDA and beta for utilities from Damodaran’s data. Learn $/MW and EV/RAB."},{"n":49,"week":10,"topic":"Practice: value a listed utility","res":[{"t":"Damodaran: Industry Data (multiples, betas, WACC)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html"},{"t":"PitchBook Playbook, workflow 4","g":1}],"task":"Pick one listed utility. Run comps from PitchBook or Damodaran data."},{"n":50,"week":10,"topic":"One-page valuation summary","res":[{"t":"Use the deck’s football field as a template","g":1}],"task":"Checkpoint: produce a 1-page valuation summary with a range and a view."},{"n":51,"week":11,"topic":"Model structure and best practices","res":[{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"},{"t":"A Simple Model (modeling lessons)","u":"https://www.asimplemodel.com/"}],"task":"Learn input/calc/output layout, color coding (blue inputs, black formulas)."},{"n":52,"week":11,"topic":"Build: income statement","res":[{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"},{"t":"YouTube: Corporate Finance Institute","u":"https://www.youtube.com/@CorporateFinanceInstitute"}],"task":"Project revenue, costs and EBITDA for 5 years from simple drivers."},{"n":53,"week":11,"topic":"Build: balance sheet and cash flow","res":[{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"}],"task":"Link net income, D&A, capex and working capital into the cash flow statement."},{"n":54,"week":11,"topic":"Build: debt schedule","res":[{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"},{"t":"YouTube: Financial Edge Training","u":"https://www.youtube.com/@FinancialEdgeTraining"}],"task":"Add debt and interest; handle circularity with an on/off switch."},{"n":55,"week":11,"topic":"Check and fix","res":[{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"}],"task":"Checkpoint: the balance sheet balances every year. Write down every error you fixed."},{"n":56,"week":12,"topic":"LBO concepts","res":[{"t":"Investopedia: Leveraged Buyout","u":"https://www.investopedia.com/terms/l/leveragedbuyout.asp"},{"t":"Wall Street Prep: Basics of an LBO Model","u":"https://www.wallstreetprep.com/knowledge/basics-of-an-lbo-model/"},{"t":"M&I: LBO Model Guide","u":"https://mergersandinquisitions.com/lbo-model/"}],"task":"Explain sources & uses, returns drivers and why debt paydown creates value."},{"n":57,"week":12,"topic":"Build a simple LBO","res":[{"t":"Wall Street Prep: Simple LBO Model (video + template)","u":"https://www.wallstreetprep.com/knowledge/financial-modeling-quick-lesson-simple-lbo-model/"}],"task":"Follow the video with the template; build it yourself in a blank sheet."},{"n":58,"week":12,"topic":"Paper LBO","res":[{"t":"BIWS: Simple LBO Model (paper LBO)","u":"https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/simple-lbo-model-excel"}],"task":"Solve a paper LBO in 10 minutes without Excel. Repeat with new numbers."},{"n":59,"week":12,"topic":"Timed test","res":[{"t":"Wall Street Prep: 1-Hour LBO Practice Test","u":"https://www.wallstreetprep.com/knowledge/leveraged-buyout-lbo-modeling-1-hour-practice-test/"}],"task":"Take the 1-hour LBO practice test under time pressure."},{"n":60,"week":12,"topic":"Review the test","res":[{"t":"Wall Street Prep: LBO Test Example Solutions","u":"https://www.wallstreetprep.com/knowledge/lbo-modeling-test-example-solutions/"}],"task":"Checkpoint: compare to the solution; rebuild the parts you got wrong."},{"n":61,"week":13,"topic":"PF model anatomy","res":[{"t":"WSP: Common Sections of a PF Model","u":"https://www.wallstreetprep.com/knowledge/common-sections-of-a-project-finance-model/"},{"t":"WSP: Project Finance Model Structure","u":"https://www.wallstreetprep.com/knowledge/project-finance-model-structure/"}],"task":"Lay out tabs: inputs, construction, operations, CFADS, debt, equity returns."},{"n":62,"week":13,"topic":"Build: construction and operations","res":[{"t":"Edward Bodmer: Project Finance & Energy Modeling","u":"https://edbodmer.com/"},{"t":"YouTube: Edward Bodmer","u":"https://www.youtube.com/@edwardbodmer"}],"task":"100 MW solar: capex, capacity factor, degradation, PPA price, opex."},{"n":63,"week":13,"topic":"Build: CFADS and debt sculpting","res":[{"t":"WSP: Debt Sizing in Project Finance","u":"https://www.wallstreetprep.com/knowledge/debt-sizing-in-project-finance/"},{"t":"Forvis Mazars: Free Modelling Tutorials (CFADS, DSCR)","u":"https://financialmodelling.forvismazars.com/top-5-financial-modelling-tutorials/"}],"task":"Sculpt debt to a 1.30x DSCR; cap gearing at 75%."},{"n":64,"week":13,"topic":"Build: equity returns","res":[{"t":"Wall Street Prep: Free Project Finance Course","u":"https://www.wallstreetprep.com/knowledge/demystifying-project-finance"}],"task":"Compute project IRR, equity IRR, minimum DSCR; add a sensitivity table."},{"n":65,"week":13,"topic":"Stress test","res":[{"t":"WSP: All Project Finance articles","u":"https://www.wallstreetprep.com/topics/project-finance/"}],"task":"Checkpoint: what happens to equity IRR if generation is 10% lower? Write 3 insights."},{"n":66,"week":14,"topic":"The full lifecycle","res":[{"t":"Guide §9","g":1},{"t":"M&I: M&A Investment Banking (deal process)","u":"https://mergersandinquisitions.com/ma-investment-banking/"}],"task":"Write the 10 stages from memory; who leads each one?"},{"n":67,"week":14,"topic":"Case study: the TXNM sale process","res":[{"t":"TXNM merger proxy (DEFM14A)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000114036125026615/ny20050483x2_defm14a.htm"},{"t":"Your deck: Blackstone × TXNM case study","u":"https://claude.ai/artifact/RvoGz7BDyKfo4VXLwXRjnA"}],"task":"Read “Background of the Merger.” Mark each lifecycle stage in the margin."},{"n":68,"week":14,"topic":"Case study: approvals and what went wrong","res":[{"t":"Albuquerque Journal: NMPRC orders PIPE unwound","u":"https://www.abqjournal.com/business/new-mexico-regulators-order-blackstone-txnm-to-unwind-400-million-stock-sale/3075270"},{"t":"Deck slides 18–19","g":1}],"task":"Explain the PIPE problem and what you would have structured differently."},{"n":69,"week":14,"topic":"Adapt your LBO to a utility","res":[{"t":"TXNM merger proxy (DEFM14A)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000114036125026615/ny20050483x2_defm14a.htm"},{"t":"Deck slides 11, 17","g":1}],"task":"Plug TXNM’s forecast into your LBO; at $61.25, what equity return do you get?"},{"n":70,"week":14,"topic":"How investors analyze a deal","res":[{"t":"Guide §14.1","g":1},{"t":"M&I: Private Equity Case Studies","u":"https://mergersandinquisitions.com/private-equity-case-study/"}],"task":"Checkpoint: apply the 6-question thesis framework to the ALLETE or Aligned deal."},{"n":71,"week":15,"topic":"Deal screen","res":[{"t":"PitchBook Playbook, workflow 3","g":1}],"task":"Screen infra and energy deals over $1B in the last 12 months. Save the list."},{"n":72,"week":15,"topic":"Fundraising landscape","res":[{"t":"PitchBook: Q2 2026 Global Private Market Fundraising Report (PDF)","u":"https://pitchbook.brightspotcdn.com/74/45/4f36da844589a606c5cea79f2aeb/q2-2026-global-private-market-fundraising-report.pdf"},{"t":"Infrastructure Investor 100 (largest fundraisers)","u":"https://www.infrastructureinvestor.com/infrastructure-investor-100"},{"t":"PitchBook research: Real Assets","u":"https://pitchbook.com/tag/real-assets"}],"task":"Note how much infra raised and how concentrated it is among the largest funds."},{"n":73,"week":15,"topic":"The biggest recent deals","res":[{"t":"Macquarie: Aligned Data Centers case study","u":"https://www.macquarie.com/au/en/insights/accelerating-the-growth-of-aligned-data-centres-a-market-leading-data-centre-platform-in-the-americas.html"},{"t":"ALLETE: deal completion release","u":"https://secure.businesswire.com/news/home/20251215651998/en/ALLETE-Announces-Completion-of-Acquisition-by-CPP-Investments-and-Global-Infrastructure-Partners"},{"t":"UK Gov: Sizewell C final investment decision","u":"https://www.gov.uk/government/news/sizewell-c-gets-green-light-with-final-investment-decision"},{"t":"Chambers: Energy & Infrastructure M&A 2026 (USA)","u":"https://chambers.com/practice-guides/guides/energy-infrastructure-ma-2026/usa/trends-and-developments"}],"task":"For 5 big deals: buyer, seller, price, rationale. Add to your deal log."},{"n":74,"week":15,"topic":"Build your news habit","res":[{"t":"Infrastructure Investor (news)","u":"https://www.infrastructureinvestor.com/"},{"t":"IJGlobal (project finance & infra deal news)","u":"https://www.ijglobal.com/"},{"t":"Utility Dive (daily power & utility news)","u":"https://www.utilitydive.com/"},{"t":"KKR Insights","u":"https://www.kkr.com/insights"}],"task":"Set PitchBook and news alerts for your 3 target firms and 2 sectors."},{"n":75,"week":15,"topic":"Market one-pager","res":[{"t":"McKinsey: Global Private Markets Report 2026, Infrastructure","u":"https://www.mckinsey.com/industries/private-capital/our-insights/global-private-markets-report/infrastructure"},{"t":"Ropes & Gray: Infrastructure Market Report (Oct 2026, PDF)","u":"https://www.ropesgray.com/en/-/media/files/alerts/2026/10/infrastructure-market-report-october-2026.pdf"}],"task":"Checkpoint: write a 1-page “state of the market” note with 5 numbers."},{"n":76,"week":16,"topic":"How to write a deal write-up","res":[{"t":"Hebbia: IC Memo Best Practices","u":"https://www.hebbia.com/resources/ic-memo-best-practices"},{"t":"M&I: “Tell Me About a Recent Deal”","u":"https://mergersandinquisitions.com/tell-me-about-a-recent-deal/"},{"t":"Template in this doc","g":1}],"task":"Study the template below. Read one IC memo guide."},{"n":77,"week":16,"topic":"Write-up #1: TXNM","res":[{"t":"Your deck: Blackstone × TXNM case study","u":"https://claude.ai/artifact/RvoGz7BDyKfo4VXLwXRjnA"},{"t":"TXNM merger proxy (DEFM14A)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000114036125026615/ny20050483x2_defm14a.htm"}],"task":"Draft a 1–2 page write-up using the template."},{"n":78,"week":16,"topic":"Write-up #2: your choice","res":[{"t":"PitchBook deal profile","g":1}],"task":"Pick a deal from your Week 15 screen; draft a write-up."},{"n":79,"week":16,"topic":"Technical interview prep","res":[{"t":"M&I: Private Equity Interviews","u":"https://mergersandinquisitions.com/private-equity-interviews/"},{"t":"WSO forum: Interviewing for Infra PE","u":"https://www.wallstreetoasis.com/forum/private-equity/interviewing-for-infra-pe-what-to-expect"},{"t":"WSO forum: Stonepeak / GIP interview process","u":"https://www.wallstreetoasis.com/forum/private-equity/stonepeak-gip-interview-process"},{"t":"Guide §14.2","g":1}],"task":"Answer 15 technical questions out loud; record yourself."},{"n":80,"week":16,"topic":"Mock pitch and next steps","res":[{"t":"M&I: How to Get Into Private Equity","u":"https://mergersandinquisitions.com/how-to-get-into-private-equity/"},{"t":"YouTube: Rareliquid (finance careers)","u":"https://www.youtube.com/@rareliquid"}],"task":"Final checkpoint: give a 2-minute deal pitch; plan the next 4 weeks of networking."}],"L":[{"t":"Accounting & finance basics","items":[{"t":"Investopedia: Financial Statements","u":"https://www.investopedia.com/terms/f/financial-statements.asp"},{"t":"Investopedia: Income Statement","u":"https://www.investopedia.com/terms/i/incomestatement.asp"},{"t":"Investopedia: Balance Sheet","u":"https://www.investopedia.com/terms/b/balancesheet.asp"},{"t":"Investopedia: Cash Flow Statement","u":"https://www.investopedia.com/terms/c/cashflowstatement.asp"},{"t":"CFI: Read Financial Statements (free course)","u":"https://corporatefinanceinstitute.com/course/learn-to-read-financial-statements-free-course/"},{"t":"CFI: Accounting Fundamentals","u":"https://corporatefinanceinstitute.com/course/learn-accounting-fundamentals-corporate-finance/"},{"t":"Khan Academy: Finance & Capital Markets","u":"https://www.khanacademy.org/economics-finance-domain/core-finance"},{"t":"Investopedia: EBITDA","u":"https://www.investopedia.com/terms/e/ebitda.asp"},{"t":"Investopedia: Free Cash Flow","u":"https://www.investopedia.com/terms/f/freecashflow.asp"},{"t":"Investopedia: Time Value of Money","u":"https://www.investopedia.com/terms/t/timevalueofmoney.asp"},{"t":"Investopedia: NPV","u":"https://www.investopedia.com/terms/n/npv.asp"},{"t":"Investopedia: IRR","u":"https://www.investopedia.com/terms/i/irr.asp"},{"t":"Wall Street Prep: IRR","u":"https://www.wallstreetprep.com/knowledge/irr-internal-rate-of-return/"}]},{"t":"Valuation","items":[{"t":"Investopedia: Enterprise Value","u":"https://www.investopedia.com/terms/e/enterprisevalue.asp"},{"t":"Investopedia: EV/EBITDA","u":"https://www.investopedia.com/terms/e/ev-ebitda.asp"},{"t":"Investopedia: P/E Ratio","u":"https://www.investopedia.com/terms/p/price-earningsratio.asp"},{"t":"Investopedia: CAPM","u":"https://www.investopedia.com/terms/c/capm.asp"},{"t":"Investopedia: WACC","u":"https://www.investopedia.com/terms/w/wacc.asp"},{"t":"Wall Street Prep: WACC","u":"https://www.wallstreetprep.com/knowledge/wacc/"},{"t":"Investopedia: Capital Structure","u":"https://www.investopedia.com/terms/c/capitalstructure.asp"},{"t":"Investopedia: DCF","u":"https://www.investopedia.com/terms/d/dcf.asp"},{"t":"Wall Street Prep: DCF Model in 6 Steps","u":"https://www.wallstreetprep.com/knowledge/dcf-model-training-6-steps-building-dcf-model-excel/"},{"t":"Investopedia: Terminal Value","u":"https://www.investopedia.com/terms/t/terminalvalue.asp"},{"t":"Investopedia: Comparable Company Analysis","u":"https://www.investopedia.com/terms/c/comparable-company-analysis-cca.asp"},{"t":"Wall Street Prep: Precedent Transactions","u":"https://www.wallstreetprep.com/knowledge/precedent-transaction-analysis/"},{"t":"Investopedia: Dividend Discount Model","u":"https://www.investopedia.com/terms/d/ddm.asp"},{"t":"M&I: DCF Model Guide","u":"https://mergersandinquisitions.com/dcf-model/"},{"t":"Damodaran Online (NYU Stern)","u":"https://pages.stern.nyu.edu/~adamodar/"},{"t":"Damodaran: Valuation Online Class (free)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/webcastvalonline.htm"},{"t":"Damodaran: Industry Data (multiples, betas, WACC)","u":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html"},{"t":"YouTube: Aswath Damodaran","u":"https://www.youtube.com/@AswathDamodaranonValuation"}]},{"t":"Excel & financial modeling","items":[{"t":"Wall Street Prep: Excel Shortcuts","u":"https://www.wallstreetprep.com/knowledge/excel-shortcuts/"},{"t":"Exceljet (formula reference)","u":"https://exceljet.net/"},{"t":"Wall Street Prep: Build a 3-Statement Model","u":"https://www.wallstreetprep.com/knowledge/build-integrated-3-statement-financial-model/"},{"t":"Investopedia: Leveraged Buyout","u":"https://www.investopedia.com/terms/l/leveragedbuyout.asp"},{"t":"Wall Street Prep: Basics of an LBO Model","u":"https://www.wallstreetprep.com/knowledge/basics-of-an-lbo-model/"},{"t":"Wall Street Prep: Simple LBO Model (video + template)","u":"https://www.wallstreetprep.com/knowledge/financial-modeling-quick-lesson-simple-lbo-model/"},{"t":"Wall Street Prep: 1-Hour LBO Practice Test","u":"https://www.wallstreetprep.com/knowledge/leveraged-buyout-lbo-modeling-1-hour-practice-test/"},{"t":"Wall Street Prep: LBO Test Example Solutions","u":"https://www.wallstreetprep.com/knowledge/lbo-modeling-test-example-solutions/"},{"t":"BIWS: Simple LBO Model (paper LBO)","u":"https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/simple-lbo-model-excel"},{"t":"M&I: LBO Model Guide","u":"https://mergersandinquisitions.com/lbo-model/"},{"t":"A Simple Model (modeling lessons)","u":"https://www.asimplemodel.com/"},{"t":"YouTube: Wall Street Prep","u":"https://www.youtube.com/@WallStreetPrep"},{"t":"YouTube: Financial Edge Training","u":"https://www.youtube.com/@FinancialEdgeTraining"},{"t":"YouTube: Corporate Finance Institute","u":"https://www.youtube.com/@CorporateFinanceInstitute"}]},{"t":"Infrastructure industry & careers","items":[{"t":"Investopedia: Infrastructure","u":"https://www.investopedia.com/terms/i/infrastructure.asp"},{"t":"M&I: Infrastructure Private Equity guide","u":"https://mergersandinquisitions.com/infrastructure-private-equity/"},{"t":"M&I: Infrastructure Investment Banking","u":"https://mergersandinquisitions.com/infrastructure-investment-banking-group/"},{"t":"M&I: Private Equity Strategies","u":"https://mergersandinquisitions.com/private-equity-strategies/"},{"t":"M&I: Project Finance Jobs","u":"https://mergersandinquisitions.com/project-finance-jobs/"},{"t":"Investopedia: Limited Partnership","u":"https://www.investopedia.com/terms/l/limitedpartnership.asp"},{"t":"Investopedia: General Partner","u":"https://www.investopedia.com/terms/g/generalpartner.asp"},{"t":"Investopedia: Carried Interest","u":"https://www.investopedia.com/terms/c/carriedinterest.asp"},{"t":"M&I: How to Get Into Private Equity","u":"https://mergersandinquisitions.com/how-to-get-into-private-equity/"},{"t":"YouTube: Rareliquid (finance careers)","u":"https://www.youtube.com/@rareliquid"}]},{"t":"Financing & project finance","items":[{"t":"Investopedia: Project Finance","u":"https://www.investopedia.com/terms/p/projectfinance.asp"},{"t":"Investopedia: Non-Recourse Debt","u":"https://www.investopedia.com/terms/n/nonrecoursedebt.asp"},{"t":"Investopedia: Public-Private Partnerships","u":"https://www.investopedia.com/terms/p/public-private-partnerships.asp"},{"t":"Investopedia: DSCR","u":"https://www.investopedia.com/terms/d/dscr.asp"},{"t":"M&I: Project Finance","u":"https://mergersandinquisitions.com/project-finance/"},{"t":"Wall Street Prep: Free Project Finance Course","u":"https://www.wallstreetprep.com/knowledge/demystifying-project-finance"},{"t":"WSP: Common Sections of a PF Model","u":"https://www.wallstreetprep.com/knowledge/common-sections-of-a-project-finance-model/"},{"t":"WSP: Project Finance Model Structure","u":"https://www.wallstreetprep.com/knowledge/project-finance-model-structure/"},{"t":"WSP: Debt Sizing in Project Finance","u":"https://www.wallstreetprep.com/knowledge/debt-sizing-in-project-finance/"},{"t":"WSP: Risks in Project Finance","u":"https://www.wallstreetprep.com/knowledge/risks-in-project-finance/"},{"t":"WSP: Cash Available for Debt Service","u":"https://www.wallstreetprep.com/knowledge/cash-available-for-debt-service-cads/"},{"t":"WSP: DSCR","u":"https://www.wallstreetprep.com/knowledge/dscr-debt-service-coverage-ratio/"},{"t":"WSP: All Project Finance articles","u":"https://www.wallstreetprep.com/topics/project-finance/"},{"t":"Forvis Mazars: Free Modelling Tutorials (CFADS, DSCR)","u":"https://financialmodelling.forvismazars.com/top-5-financial-modelling-tutorials/"},{"t":"Edward Bodmer: Project Finance & Energy Modeling","u":"https://edbodmer.com/"},{"t":"YouTube: Edward Bodmer","u":"https://www.youtube.com/@edwardbodmer"},{"t":"Norton Rose Fulbright: Partnership Flips (tax equity)","u":"https://www.projectfinance.law/publications/2021/february/partnership-flips"}]},{"t":"Energy, power & utilities","items":[{"t":"EIA: Electricity Explained","u":"https://www.eia.gov/energyexplained/electricity/"},{"t":"EIA: Delivery to Consumers (grid)","u":"https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php"},{"t":"EIA: Electricity data hub","u":"https://www.eia.gov/electricity/"},{"t":"FERC: Introductory Guide to Electricity Markets","u":"https://www.ferc.gov/introductory-guide-electricity-markets-regulated-federal-energy-regulatory-commission"},{"t":"FERC: Wholesale Electricity Markets Overview","u":"https://www.ferc.gov/wholesale-electricity-markets-overview-and-guide"},{"t":"ISO New England: How Prices Are Set","u":"https://www.iso-ne.com/about/what-we-do/how-resources-are-selected-and-prices-are-set"},{"t":"Lazard: Levelized Cost of Energy+","u":"https://www.lazard.com/research-insights/levelized-cost-of-energyplus/"},{"t":"YouTube: Practical Engineering (grid & infrastructure explainers)","u":"https://www.youtube.com/@PracticalEngineeringChannel"},{"t":"M&I: Power & Utilities Investment Banking","u":"https://mergersandinquisitions.com/power-utilities-investment-banking/"},{"t":"M&I: Renewable Energy Investment Banking","u":"https://mergersandinquisitions.com/renewable-energy-investment-banking/"},{"t":"Investopedia: Midstream","u":"https://www.investopedia.com/terms/m/midstream.asp"},{"t":"Investopedia: MLP","u":"https://www.investopedia.com/terms/m/mlp.asp"},{"t":"M&I: Oil & Gas Private Equity (midstream)","u":"https://mergersandinquisitions.com/oil-gas-private-equity/"},{"t":"TXNM Energy 2025 Form 10-K (SEC)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000110842626000006/pnm-20251231.htm"}]},{"t":"Industrials","items":[{"t":"M&I: Industrials Investment Banking","u":"https://mergersandinquisitions.com/industrials-investment-banking/"}]},{"t":"Key players","items":[{"t":"Infrastructure Investor 100 (largest fundraisers)","u":"https://www.infrastructureinvestor.com/infrastructure-investor-100"},{"t":"IPE Real Assets: Top 100 Infra Managers 2025 (by AUM)","u":"https://realassets.ipe.com/top-100-infra-managers/top-100-infrastructure-investment-managers-2025/10131406.article"},{"t":"Global Infrastructure Partners (BlackRock)","u":"https://www.global-infra.com/"},{"t":"Brookfield Infrastructure","u":"https://www.brookfield.com/our-businesses/infrastructure"},{"t":"Brookfield Infrastructure Partners: investor site","u":"https://bip.brookfield.com/"},{"t":"KKR Infrastructure","u":"https://www.kkr.com/invest/infrastructure"},{"t":"Stonepeak","u":"https://stonepeak.com/"},{"t":"Macquarie Asset Management","u":"https://www.macquarie.com/us/en/about/company/macquarie-asset-management.html"},{"t":"IFM Investors","u":"https://www.ifminvestors.com/"},{"t":"Blackstone Infrastructure","u":"https://www.blackstone.com/our-businesses/infrastructure/"}]},{"t":"Market landscape & research","items":[{"t":"McKinsey: Global Private Markets Report 2026, Infrastructure","u":"https://www.mckinsey.com/industries/private-capital/our-insights/global-private-markets-report/infrastructure"},{"t":"Ropes & Gray: Infrastructure Market Report (Oct 2026, PDF)","u":"https://www.ropesgray.com/en/-/media/files/alerts/2026/10/infrastructure-market-report-october-2026.pdf"},{"t":"BCG: The New Rules of M&A in Power & Utilities (2026)","u":"https://www.bcg.com/publications/2026/the-new-rules-of-m-and-a-in-power-and-utilities"},{"t":"Deloitte: Power & Utilities M&A 2026 Midyear Update","u":"https://www.deloitte.com/us/en/insights/industry/power-and-utilities/power-utilities-mergers-and-acquisitions-2026-midyear-update.html"},{"t":"Chambers: Energy & Infrastructure M&A 2026 (USA)","u":"https://chambers.com/practice-guides/guides/energy-infrastructure-ma-2026/usa/trends-and-developments"},{"t":"PitchBook research: Real Assets","u":"https://pitchbook.com/tag/real-assets"},{"t":"PitchBook research: Infrastructure","u":"https://pitchbook.com/tag/infrastructure"},{"t":"PitchBook: Q2 2026 Digital Infrastructure Funds Update","u":"https://pitchbook.com/news/reports/q2-2026-pitchbook-analyst-note-digital-infrastructure-funds-update"},{"t":"PitchBook: Q2 2026 Global Private Market Fundraising Report (PDF)","u":"https://pitchbook.brightspotcdn.com/74/45/4f36da844589a606c5cea79f2aeb/q2-2026-global-private-market-fundraising-report.pdf"},{"t":"KKR Insights","u":"https://www.kkr.com/insights"}]},{"t":"News, podcasts & video","items":[{"t":"Infrastructure Investor (news)","u":"https://www.infrastructureinvestor.com/"},{"t":"IJGlobal (project finance & infra deal news)","u":"https://www.ijglobal.com/"},{"t":"Utility Dive (daily power & utility news)","u":"https://www.utilitydive.com/"},{"t":"Podcast: The Infrastructure Investor Podcast","u":"https://podcasts.apple.com/podcast/id1768817670"},{"t":"Podcast: Catalyst with Shayle Kann","u":"https://www.canarymedia.com/podcasts/catalyst-with-shayle-kann"},{"t":"Podcast/newsletter: Volts (David Roberts)","u":"https://www.volts.wtf/"},{"t":"Podcast: Columbia Energy Exchange","u":"https://www.energypolicy.columbia.edu/podcast/"},{"t":"YouTube: Odd Lots (Bloomberg)","u":"https://www.youtube.com/@OddLots"}]},{"t":"Deals, write-ups & interviews","items":[{"t":"TXNM merger proxy (DEFM14A)","u":"https://www.sec.gov/Archives/edgar/data/1108426/000114036125026615/ny20050483x2_defm14a.htm"},{"t":"Your deck: Blackstone × TXNM case study","u":"https://claude.ai/artifact/RvoGz7BDyKfo4VXLwXRjnA"},{"t":"Albuquerque Journal: NMPRC orders PIPE unwound","u":"https://www.abqjournal.com/business/new-mexico-regulators-order-blackstone-txnm-to-unwind-400-million-stock-sale/3075270"},{"t":"ALLETE: deal completion release","u":"https://secure.businesswire.com/news/home/20251215651998/en/ALLETE-Announces-Completion-of-Acquisition-by-CPP-Investments-and-Global-Infrastructure-Partners"},{"t":"Macquarie: Aligned Data Centers case study","u":"https://www.macquarie.com/au/en/insights/accelerating-the-growth-of-aligned-data-centres-a-market-leading-data-centre-platform-in-the-americas.html"},{"t":"UK Gov: Sizewell C final investment decision","u":"https://www.gov.uk/government/news/sizewell-c-gets-green-light-with-final-investment-decision"},{"t":"SEC EDGAR full-text search","u":"https://www.sec.gov/edgar/search/"},{"t":"Hebbia: IC Memo Best Practices","u":"https://www.hebbia.com/resources/ic-memo-best-practices"},{"t":"M&I: M&A Investment Banking (deal process)","u":"https://mergersandinquisitions.com/ma-investment-banking/"},{"t":"M&I: Private Equity Case Studies","u":"https://mergersandinquisitions.com/private-equity-case-study/"},{"t":"M&I: “Tell Me About a Recent Deal”","u":"https://mergersandinquisitions.com/tell-me-about-a-recent-deal/"},{"t":"M&I: Private Equity Interviews","u":"https://mergersandinquisitions.com/private-equity-interviews/"},{"t":"M&I: IB Interview Questions & Answers","u":"https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/"},{"t":"WSO forum: Interviewing for Infra PE","u":"https://www.wallstreetoasis.com/forum/private-equity/interviewing-for-infra-pe-what-to-expect"},{"t":"WSO forum: Stonepeak / GIP interview process","u":"https://www.wallstreetoasis.com/forum/private-equity/stonepeak-gip-interview-process"}]}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(() => {
+'use strict';
+const DATA = JSON.parse(document.getElementById('appdata').textContent);
+const { W, sessions: S, L } = DATA;
+const TOTAL = S.length;
+const PHASES = [
+  { name: 'Finance & accounting foundations', weeks: [1, 3] },
+  { name: 'Infrastructure industry', weeks: [4, 5] },
+  { name: 'Energy infrastructure & industrials', weeks: [6, 7] },
+  { name: 'Financing', weeks: [8, 8] },
+  { name: 'Valuation', weeks: [9, 10] },
+  { name: 'Financial modeling', weeks: [11, 13] },
+  { name: 'Deal lifecycle & analysis', weeks: [14, 14] },
+  { name: 'Market landscape & PitchBook', weeks: [15, 15] },
+  { name: 'Deal write-ups & interviews', weeks: [16, 16] },
+];
+const CORE = [
+  ['EBITDA', 'Earnings before interest, taxes, depreciation and amortization. A proxy for operating cash flow before capital spending and financing.'],
+  ['Free cash flow', 'Cash from operations minus capital expenditures. What is left to pay lenders and owners.'],
+  ['Enterprise value (EV)', 'Equity value + debt + preferred + minority interest − cash. The value of the whole business to all capital providers.'],
+  ['NPV', 'Present value of future cash flows minus the investment today. Positive NPV = the investment beats the discount rate.'],
+  ['IRR', 'The discount rate that makes NPV equal zero. The annualized return on an investment, sensitive to timing.'],
+  ['MOIC', 'Multiple on invested capital: total value returned ÷ equity invested. Ignores timing, so pair it with IRR.'],
+  ['WACC', 'Weighted average cost of capital: cost of equity and after-tax cost of debt, weighted by the capital structure. The discount rate for unlevered cash flows.'],
+  ['CAPM', 'Cost of equity = risk-free rate + beta × equity risk premium.'],
+  ['Terminal value', 'Value of cash flows beyond the forecast period, via an exit multiple or perpetuity growth. Often most of a DCF’s value.'],
+  ['Trading comps vs. precedents', 'Comps use how listed peers trade today (minority stakes). Precedents use prices paid in past takeovers, so they include a control premium.'],
+  ['Core vs. core-plus vs. value-add vs. opportunistic', 'Infra strategies from lowest to highest risk: ~6–9%, ~8–12%, ~12–15%, 15%+ target net returns.'],
+  ['Brownfield vs. greenfield', 'Brownfield = operating asset with a track record. Greenfield = new build with development and construction risk.'],
+  ['Regulated revenue', 'A regulator sets allowed revenue: operating costs + depreciation + taxes + (rate base × allowed return).'],
+  ['Rate base / RAB', 'The value of a utility’s invested capital on which it is allowed to earn a return. Grows with approved capex.'],
+  ['Allowed ROE', 'The return on equity a regulator permits a utility to earn on the equity portion of its rate base (often ~9–10.5% in the US).'],
+  ['Take-or-pay', 'Contract where the customer pays for reserved capacity whether or not it uses it. Common in pipelines and LNG.'],
+  ['PPA', 'Power purchase agreement: a buyer agrees to purchase a project’s power at a set price for 10–25 years.'],
+  ['Tolling agreement', 'The offtaker supplies the fuel and pays a fixed capacity fee for the right to dispatch a plant.'],
+  ['Availability payment', 'A government pays a fixed fee if the asset is available and meets standards, regardless of usage. Used in PPPs.'],
+  ['Merchant risk', 'Exposure to market prices (e.g. wholesale power) instead of contracted prices.'],
+  ['Capacity factor', 'Actual output ÷ maximum possible output over a period. Solar ~20–30%, onshore wind ~30–45%, nuclear ~90%+.'],
+  ['LCOE', 'Levelized cost of energy: lifetime cost per MWh of building and running a plant.'],
+  ['Spark spread', 'Power price minus the cost of the gas needed to generate it (gas price × heat rate).'],
+  ['ISO / RTO', 'Independent system operator / regional transmission organization: runs the grid and wholesale power market in a region (e.g. PJM, ERCOT).'],
+  ['Project finance', 'Non-recourse debt raised by a special purpose vehicle and repaid only from the project’s own cash flows.'],
+  ['CFADS', 'Cash flow available for debt service: revenue − opex − taxes − maintenance capex, before debt payments.'],
+  ['DSCR', 'Debt service coverage ratio: CFADS ÷ (principal + interest). Lenders size debt to a minimum DSCR.'],
+  ['Debt sculpting', 'Shaping principal repayments so DSCR is constant each period: debt service = CFADS ÷ target DSCR.'],
+  ['LLCR', 'Loan life coverage ratio: NPV of CFADS over the loan life ÷ debt outstanding.'],
+  ['Tax equity / partnership flip', 'Investor gets ~99% of tax credits and losses until a target return, then the allocation flips to the developer.'],
+  ['PPP / DBFOM', 'Public-private partnership where the private side designs, builds, finances, operates and maintains public infrastructure.'],
+  ['Sources & uses', 'Table showing where deal money comes from (equity, debt) and where it goes (purchase price, refinancing, fees).'],
+  ['Reverse termination fee', 'Fee the buyer pays the seller if the deal fails for certain reasons, such as regulatory rejection.'],
+  ['Fairness opinion', 'A bank’s opinion to a board that a deal price is fair to shareholders, backed by comps, precedents and DCF.'],
+  ['Football field', 'Chart comparing valuation ranges from each method against the offer price.'],
+  ['Management fee & carry', 'GP fees: a management fee on committed or invested capital, and carried interest (a share of profits above a hurdle).'],
+  ['Open-end vs. closed-end fund', 'Closed-end: fixed life, must exit. Open-end (evergreen): no end date, can hold assets indefinitely.'],
+  ['Continuation vehicle', 'A GP moves assets from an old fund into a new vehicle funded by secondary investors to keep owning them.'],
+  ['CFIUS / FERC 203', 'US approvals often needed in infra deals: foreign investment review, and FERC approval of utility asset transfers.'],
+  ['Book-to-bill', 'Orders received ÷ revenue billed. Above 1.0 means backlog is growing (industrials).'],
+];
+const coreCards = CORE.map(([f, b], i) => ({ id: 'core-' + i, front: f, back: b, core: true }));
+const BOXDAYS = [0, 1, 3, 7, 14, 30];
+
+// ------------------------------------------------------------ state + storage (GitHub memory repo)
+const LS_KEY = 'infra-study-desk-v1';
+const SETTINGS_KEY = 'study-desk-settings-v1';
+const blank = () => ({ done: {}, startDate: null, coreBoxes: {}, notes: [], cards: [], questions: [], reviews: [], models: [], deals: [] });
+let state = blank();
+const MD_KINDS = ['notes', 'questions', 'reviews', 'deals'];
+const KINDS = ['notes', 'cards', 'questions', 'reviews', 'models', 'deals'];
+const cap = { downloads: true };
+
+function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsPut(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function lsSet() { lsPut(LS_KEY, state); }
+const local = lsGet(LS_KEY); if (local) state = Object.assign(blank(), local);
+let settings = Object.assign({ owner: '', repo: 'memory', branch: 'main', base: 'study/infra-syllabus', token: '', anthropicKey: '' }, lsGet(SETTINGS_KEY) || {});
+function saveSettings() { lsPut(SETTINGS_KEY, settings); }
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function now() { return new Date().toISOString(); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// ---- GitHub client
+const gh = { shas: {}, queue: Promise.resolve(), pending: 0, connected: false, lastPull: 0, error: '' };
+const ghOn = () => !!(settings.owner && settings.repo && settings.token);
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+const repoUrl = () => `https://api.github.com/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}`;
+const BASE = () => (settings.base || 'study/infra-syllabus').replace(/^\/+|\/+$/g, '');
+function bytesToB64(bytes) { let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+const b64utf8 = s => bytesToB64(new TextEncoder().encode(s));
+class GhError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+async function ghFetch(method, url, body, accept) {
+  let r;
+  try {
+    r = await fetch(url, { method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + settings.token, Accept: accept || 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw new GhError(0, 'network'); }
+  return r;
+}
+async function ghFail(r) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} return new GhError(r.status, m); }
+function ghMessage(e) {
+  const s = e && e.status;
+  if (s === 0) return 'Can’t reach GitHub. Your changes are kept in this browser and will sync when you reconnect.';
+  if (s === 401) return 'GitHub rejected your token. Update it in Settings.';
+  if (s === 403) return /rate limit/i.test(e.message) ? 'GitHub rate limit reached. Try again in a few minutes.' : 'Your token can’t write to this repository. It needs “Contents: Read and write” on it.';
+  if (s === 404) return 'Repository or branch not found. Check the owner, name and branch in Settings, and that the token can access it.';
+  return 'Couldn’t sync with GitHub' + (e && e.message ? ': ' + e.message : '.');
+}
+async function ghText(path) {
+  const r = await ghFetch('GET', `${repoUrl()}/contents/${encPath(path)}?ref=${encodeURIComponent(settings.branch)}`, null, 'application/vnd.github.raw');
+  if (!r.ok) throw await ghFail(r);
+  return r.text();
+}
+async function ghBlob(path) {
+  const r = await ghFetch('GET', `${repoUrl()}/contents/${encPath(path)}?ref=${encodeURIComponent(settings.branch)}`, null, 'application/vnd.github.raw');
+  if (!r.ok) throw await ghFail(r);
+  return r.blob();
+}
+async function ghSha(path) {
+  const r = await ghFetch('GET', `${repoUrl()}/contents/${encPath(path)}?ref=${encodeURIComponent(settings.branch)}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw await ghFail(r);
+  return (await r.json()).sha;
+}
+function enqueue(fn) {
+  gh.pending++; syncBadge();
+  const p = gh.queue.then(fn).then(() => { gh.error = ''; }).catch(e => { gh.error = ghMessage(e); toast(gh.error); }).finally(() => { gh.pending--; syncBadge(); });
+  gh.queue = p;
+  return p;
+}
+function ghPut(path, b64, message) {
+  if (!ghOn()) return Promise.resolve();
+  return enqueue(async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const body = { message, content: b64, branch: settings.branch };
+      if (gh.shas[path]) body.sha = gh.shas[path];
+      const r = await ghFetch('PUT', `${repoUrl()}/contents/${encPath(path)}`, body);
+      if (r.ok) { gh.shas[path] = (await r.json()).content.sha; return; }
+      if ((r.status === 409 || r.status === 422) && attempt === 0) { gh.shas[path] = await ghSha(path); continue; }
+      throw await ghFail(r);
+    }
+  });
+}
+function ghDelete(path, message) {
+  if (!ghOn()) return Promise.resolve();
+  return enqueue(async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const sha = gh.shas[path] || await ghSha(path);
+      if (!sha) return;
+      const r = await ghFetch('DELETE', `${repoUrl()}/contents/${encPath(path)}`, { message, sha, branch: settings.branch });
+      if (r.ok || r.status === 404) { delete gh.shas[path]; return; }
+      if ((r.status === 409 || r.status === 422) && attempt === 0) { delete gh.shas[path]; continue; }
+      throw await ghFail(r);
+    }
+  });
+}
+
+// ---- file formats (Markdown with JSON-valued front matter)
+function specFor(kind) {
+  if (kind === 'notes') return { body: 'body' };
+  if (kind === 'questions') return { body: 'answer' };
+  if (kind === 'reviews') return { sections: [['learned', 'What I learned'], ['unclear', 'Still unclear'], ['nextFocus', 'Focus for next week'], ['aiSummary', 'Claude’s summary']] };
+  if (kind === 'deals') return { sections: DEAL_FIELDS.map(([k, label]) => [k, label]) };
+  return null;
+}
+function fileFor(kind, item) {
+  if (kind === 'reviews') return `${BASE()}/reviews/week-${String(item.week || String(item.id).replace(/\D/g, '')).padStart(2, '0')}.md`;
+  return `${BASE()}/${kind}/${item.id}.md`;
+}
+function toMd(kind, item) {
+  const spec = specFor(kind);
+  const skip = new Set(spec.body ? [spec.body] : spec.sections.map(s => s[0]));
+  const front = Object.keys(item).filter(k => !skip.has(k) && item[k] !== undefined).map(k => `${k}: ${JSON.stringify(item[k])}`).join('\n');
+  const body = spec.body ? (item[spec.body] || '') : spec.sections.map(([k, h]) => `## ${h}\n\n${(item[k] || '').trim()}`).join('\n\n');
+  return `---\n${front}\n---\n\n${body}\n`;
+}
+function fromMd(kind, text, path) {
+  const spec = specFor(kind);
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const item = {};
+  let body = text;
+  if (m) {
+    m[1].split(/\r?\n/).forEach(line => {
+      const i = line.indexOf(':'); if (i < 0) return;
+      const k = line.slice(0, i).trim(), raw = line.slice(i + 1).trim();
+      try { item[k] = JSON.parse(raw); } catch (e) { item[k] = raw.replace(/^['"]|['"]$/g, ''); }
+    });
+    body = text.slice(m[0].length);
+  }
+  const fname = path.split('/').pop().replace(/\.md$/, '');
+  if (!item.id) item.id = kind === 'reviews' ? 'w' + (parseInt(fname.replace(/\D/g, ''), 10) || 0) : fname;
+  if (kind === 'reviews' && !item.week) item.week = parseInt(String(item.id).replace(/\D/g, ''), 10);
+  if (spec.body) item[spec.body] = body.replace(/^\n+/, '').replace(/\n+$/, '');
+  else {
+    const parts = body.split(/^## (.+)$/m);
+    for (let i = 1; i < parts.length; i += 2) {
+      const head = parts[i].trim(), content = (parts[i + 1] || '').trim();
+      const hit = spec.sections.find(([, h]) => h.toLowerCase() === head.toLowerCase());
+      if (hit) item[hit[0]] = content;
+    }
+  }
+  return item;
+}
+const titleOf = (kind, it) => it.title || it.name || it.text || (kind === 'reviews' ? 'week ' + it.week : it.id);
+
+// ---- pulling everything
+async function pmap(list, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const j = i++; out[j] = await fn(list[j]); } })); return out; }
+async function pull() {
+  const r = await ghFetch('GET', `${repoUrl()}/git/trees/${encodeURIComponent(settings.branch)}?recursive=1`);
+  if (!r.ok) throw await ghFail(r);
+  const tree = await r.json();
+  const base = BASE() + '/';
+  const files = (tree.tree || []).filter(t => t.type === 'blob' && t.path.startsWith(base));
+  const shas = {}; files.forEach(f => { shas[f.path] = f.sha; });
+  const fresh = blank();
+  const want = files.filter(f => !f.path.startsWith(base + 'models/files/') && /\.(md|json)$/.test(f.path) && !/\/README\.md$/.test(f.path));
+  const texts = await pmap(want, 6, async f => [f.path, await ghText(f.path)]);
+  for (const [p, t] of texts) {
+    const sub = p.slice(base.length);
+    try {
+      if (sub === 'progress.json') { const j = JSON.parse(t); fresh.done = j.done || {}; fresh.startDate = j.startDate || null; fresh.coreBoxes = j.coreBoxes || {}; }
+      else if (sub === 'cards.json') fresh.cards = JSON.parse(t).cards || [];
+      else if (sub === 'models/index.json') fresh.models = JSON.parse(t).models || [];
+      else { const kind = sub.split('/')[0]; if (MD_KINDS.includes(kind) && sub.endsWith('.md')) fresh[kind].push(fromMd(kind, t, p)); }
+    } catch (e) { console.warn('Skipped unreadable file', p); }
+  }
+  for (const k of KINDS) fresh[k].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  return { fresh, shas, empty: files.length === 0 };
+}
+async function pushAll(msg) {
+  ghPut(`${BASE()}/progress.json`, b64utf8(progressJson()), msg);
+  ghPut(`${BASE()}/cards.json`, b64utf8(JSON.stringify({ cards: state.cards }, null, 2) + '\n'), msg);
+  ghPut(`${BASE()}/models/index.json`, b64utf8(JSON.stringify({ models: state.models }, null, 2) + '\n'), msg);
+  for (const k of MD_KINDS) for (const it of state[k]) ghPut(fileFor(k, it), b64utf8(toMd(k, it)), msg);
+  return gh.queue;
+}
+async function connect(opts) {
+  opts = opts || {};
+  if (!ghOn()) { gh.connected = false; syncBadge(); return; }
+  gh.syncing = true; syncBadge();
+  try {
+    const { fresh, shas, empty } = await pull();
+    gh.shas = shas; gh.connected = true; gh.error = ''; gh.lastPull = Date.now();
+    const hasLocal = Object.keys(state.done).length || KINDS.some(k => state[k].length);
+    if (empty && hasLocal) { toast('Copying your local data to GitHub…'); await pushAll('study: first sync from Study Desk'); }
+    else if (gh.pending === 0) { state = fresh; lsSet(); }
+    if (opts.announce) toast('Connected to ' + settings.owner + '/' + settings.repo);
+  } catch (e) { gh.connected = false; gh.error = ghMessage(e); if (opts.announce) toast(gh.error); }
+  gh.syncing = false; syncBadge(); render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && ghOn() && gh.pending === 0 && Date.now() - gh.lastPull > 60000) connect();
+});
+
+// ---- writes
+const progressJson = () => JSON.stringify({ done: state.done, startDate: state.startDate, coreBoxes: state.coreBoxes }, null, 2) + '\n';
+let progressTimer = null, progressMsg = 'study: update progress';
+async function saveWorkspace(msg) {
+  lsSet();
+  if (msg) progressMsg = msg;
+  clearTimeout(progressTimer);
+  progressTimer = setTimeout(() => { ghPut(`${BASE()}/progress.json`, b64utf8(progressJson()), progressMsg); progressMsg = 'study: update progress'; }, 1500);
+}
+function persist(kind, item, verb) {
+  const msg = `study: ${verb} ${kind.replace(/s$/, '')} “${String(titleOf(kind, item)).slice(0, 60)}”`;
+  if (MD_KINDS.includes(kind)) return ghPut(fileFor(kind, item), b64utf8(toMd(kind, item)), msg);
+  if (kind === 'cards') return ghPut(`${BASE()}/cards.json`, b64utf8(JSON.stringify({ cards: state.cards }, null, 2) + '\n'), msg);
+  if (kind === 'models') return ghPut(`${BASE()}/models/index.json`, b64utf8(JSON.stringify({ models: state.models }, null, 2) + '\n'), msg);
+}
+async function addItem(kind, data) {
+  const id = uid();
+  const item = Object.assign({ createdAt: now(), updatedAt: now() }, data, { id });
+  state[kind] = [item, ...state[kind]];
+  lsSet(); render(); persist(kind, item, 'add');
+  return id;
+}
+async function updateItem(kind, id, patch) {
+  state[kind] = state[kind].map(x => x.id === id ? Object.assign({}, x, patch, { updatedAt: now() }) : x);
+  lsSet(); render();
+  const it = state[kind].find(x => x.id === id); if (it) persist(kind, it, 'update');
+}
+async function upsertItem(kind, id, data) {
+  const prev = state[kind].find(x => x.id === id);
+  const item = Object.assign({ createdAt: now() }, prev || {}, data, { id, updatedAt: now() });
+  state[kind] = prev ? state[kind].map(x => x.id === id ? item : x) : [item, ...state[kind]];
+  lsSet(); render(); persist(kind, item, prev ? 'update' : 'add');
+}
+async function deleteItem(kind, id) {
+  const it = state[kind].find(x => x.id === id);
+  state[kind] = state[kind].filter(x => x.id !== id);
+  lsSet(); render();
+  if (!it) return;
+  const msg = `study: delete ${kind.replace(/s$/, '')} “${String(titleOf(kind, it)).slice(0, 60)}”`;
+  if (MD_KINDS.includes(kind)) return ghDelete(fileFor(kind, it), msg);
+  return persist(kind, it, 'delete');
+}
+function syncBadge() {
+  const el = document.getElementById('sync'); if (!el) return;
+  let on = false, text;
+  if (!ghOn()) text = 'Saved in this browser only. Connect GitHub in Settings.';
+  else if (gh.syncing) text = 'Loading from GitHub…';
+  else if (gh.pending) text = 'Saving to GitHub…';
+  else if (gh.error) text = gh.error;
+  else if (gh.connected) { on = true; text = 'Synced to ' + settings.owner + '/' + settings.repo; }
+  else text = 'Not connected to GitHub';
+  el.classList.toggle('on', on);
+  document.getElementById('syncText').textContent = text;
+}
+
+// ------------------------------------------------------------ helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : null;
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+const doneCount = () => S.filter(s => state.done[s.n]).length;
+const nextSession = () => S.find(s => !state.done[s.n]) || null;
+const weekDone = w => S.filter(s => s.week === w && state.done[s.n]).length;
+const sessLabel = n => { const s = S.find(x => x.n === +n); return s ? 'Day ' + s.n + ' · ' + s.topic : 'General'; };
+function fmtDate(iso) { if (!iso) return ''; const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+function addWeekdays(dateStr, n) { const d = new Date(dateStr + 'T12:00:00'); let added = 0; while (added < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) added++; } return d; }
+function weekdaysBetween(aStr, bStr) { const a = new Date(aStr + 'T12:00:00'), b = new Date(bStr + 'T12:00:00'); let n = 0; const d = new Date(a); while (d <= b) { const w = d.getDay(); if (w !== 0 && w !== 6) n++; d.setDate(d.getDate() + 1); } return n; }
+function streak() {
+  const d = new Date(); let n = 0;
+  const key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  const days = new Set(Object.values(state.done).map(v => key(new Date(v))));
+  if (!days.has(key(d))) d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 400; i++) {
+    const w = d.getDay();
+    if (w === 0 || w === 6) { d.setDate(d.getDate() - 1); continue; }
+    if (days.has(key(d))) { n++; d.setDate(d.getDate() - 1); } else break;
+  }
+  return n;
+}
+const CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function resList(res) {
+  return '<ul class="res">' + res.map(r => r.g ? `<li class="g">${esc(r.t)}</li>` : `<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a></li>`).join('') + '</ul>';
+}
+
+async function toggleDone(n) {
+  if (state.done[n]) delete state.done[n]; else { state.done[n] = now(); if (!state.startDate) state.startDate = today(); }
+  render(); await saveWorkspace(state.done[n] ? 'study: complete Day ' + n : 'study: reopen Day ' + n);
+  if (state.done[n]) toast('Day ' + n + ' marked done');
+}
+
+// ------------------------------------------------------------ views
+let view = 'overview';
+const ui = { planFilter: 'all', noteQuery: '', qFilter: 'open', deck: 'all', studyIdx: 0, flipped: false, resQuery: '', openWeeks: null };
+
+function renderRail() {
+  const d = doneCount();
+  $('#railBig').innerHTML = d + '<small> / ' + TOTAL + ' sessions</small>';
+  $('#railBar').style.width = (d / TOTAL * 100) + '%';
+  const nx = nextSession();
+  $('#railNext').textContent = nx ? 'Next: Day ' + nx.n + ' · ' + nx.topic : 'All 80 sessions done';
+  $('#cPlan').textContent = Math.round(d / TOTAL * 100) + '%';
+  $('#cNotes').textContent = state.notes.length || '';
+  $('#cCards').textContent = dueCards().length ? dueCards().length + ' due' : '';
+  const openQ = state.questions.filter(q => q.status !== 'resolved').length;
+  $('#cQs').textContent = openQ ? openQ + ' open' : '';
+  $('#cRev').textContent = state.reviews.length ? state.reviews.length + '/16' : '';
+  $('#cModels').textContent = state.models.length || '';
+  $('#cDeals').textContent = state.deals.length || '';
+  document.querySelectorAll('.nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
+}
+
+function vOverview() {
+  const d = doneCount(), nx = nextSession(), st = streak();
+  let paceHtml = '<span class="pill">Starts when you tick Day 1</span>', finish = '—', finishD = 'Plan: 16 weeks at 5 sessions a week';
+  if (state.startDate) {
+    const expected = Math.min(TOTAL, weekdaysBetween(state.startDate, today()));
+    const diff = d - expected;
+    paceHtml = diff >= 0 ? `<span class="pill good">On track${diff > 0 ? ' · ' + diff + ' ahead' : ''}</span>` : `<span class="pill warn">${-diff} session${diff === -1 ? '' : 's'} behind plan</span>`;
+    const planEnd = addWeekdays(state.startDate, TOTAL - 1);
+    const elapsed = Math.max(1, weekdaysBetween(state.startDate, today()));
+    const rate = d / elapsed; // sessions per weekday
+    if (d >= TOTAL) { finish = 'Done'; finishD = 'Every session complete'; }
+    else if (rate > 0) { finish = fmtDate(addWeekdays(today(), Math.ceil((TOTAL - d) / rate)).toISOString()); finishD = 'At your pace · plan date ' + fmtDate(planEnd.toISOString()); }
+    else { finish = fmtDate(planEnd.toISOString()); finishD = 'Plan date'; }
+  }
+  const openQ = state.questions.filter(q => q.status !== 'resolved').length;
+  const due = dueCards().length;
+  const nextW = nx ? W[nx.week - 1] : null;
+  let heat = '';
+  for (let w = 1; w <= 16; w++) {
+    heat += `<span class="wk">W${w}</span>`;
+    S.filter(s => s.week === w).forEach(s => {
+      const cls = state.done[s.n] ? 'done' : (nx && nx.n === s.n ? 'next' : '');
+      heat += `<button class="${cls}" data-toggle="${s.n}" title="Day ${s.n}: ${esc(s.topic)}${state.done[s.n] ? ' (done)' : ''}" aria-label="Day ${s.n}: ${esc(s.topic)}, ${state.done[s.n] ? 'done' : 'not done'}"></button>`;
+    });
+  }
+  const phases = PHASES.map(p => {
+    const ss = S.filter(s => s.week >= p.weeks[0] && s.week <= p.weeks[1]);
+    const dn = ss.filter(s => state.done[s.n]).length;
+    return `<div class="phase"><span class="nm">${esc(p.name)}</span><span class="pc">${dn}/${ss.length}</span><div class="bar"><i style="width:${dn / ss.length * 100}%"></i></div></div>`;
+  }).join('');
+  const recent = state.notes.slice(0, 3).map(n => `<li><a href="#notes" data-open-note="${esc(n.id)}">${esc(n.title || 'Untitled note')}</a> <span class="meta mono" style="color:var(--ink-3);font-size:12px">· ${esc(sessLabel(n.session).split(' · ')[0])}</span></li>`).join('');
+  return `
+  <div class="head"><div><div class="eyebrow">Overview</div><h1>Breaking into infrastructure investing</h1>
+  <p class="sub">80 one-hour sessions across 16 weeks. Tick sessions off as you go; your notes, flashcards and open questions all live here.</p></div>
+  <div class="row">${paceHtml}</div></div>
+  <div class="grid g4">
+    <div class="panel stat"><span class="k">Completed</span><span class="v mono">${d}<span style="font-size:16px;color:var(--ink-3)"> / ${TOTAL}</span></span><div class="bar"><i style="width:${d / TOTAL * 100}%"></i></div><span class="d">${Math.round(d / TOTAL * 100)}% of the plan · ${d} hours studied</span></div>
+    <div class="panel stat"><span class="k">Weekday streak</span><span class="v mono">${st}</span><span class="d">${st ? 'Weekdays in a row with a session' : 'Finish a session today to start one'}</span></div>
+    <div class="panel stat"><span class="k">Projected finish</span><span class="v" style="font-size:22px">${esc(finish)}</span><span class="d">${esc(finishD)}</span></div>
+    <div class="panel stat"><span class="k">To review</span><span class="v mono">${due}</span><span class="d">flashcards due · <a href="#questions">${openQ} open question${openQ === 1 ? '' : 's'}</a></span></div>
+  </div>
+  <div class="grid g32">
+    ${nx ? `<div class="panel next-card">
+      <div class="spread"><span class="eyebrow">Up next · Week ${nx.week}</span><span class="pill sig">${esc(nextW.phase)}</span></div>
+      <h2>Day ${nx.n}: ${esc(nx.topic)}</h2>
+      <div><div class="lbl">Do this</div><p class="task">${esc(nx.task)}</p></div>
+      <div><div class="lbl">Resources</div>${resList(nx.res)}</div>
+      <div class="row"><button class="btn primary" data-toggle="${nx.n}">Mark Day ${nx.n} done</button><button class="btn" data-new-note="${nx.n}">Add session note</button><button class="btn ghost" data-new-q="${nx.n}">Ask a question</button></div>
+    </div>` : `<div class="panel next-card"><h2>All 80 sessions complete</h2><p class="task">Move to the “After Week 16” routine: a deal write-up every two weeks and a monthly timed modeling test.</p></div>`}
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px"><h2>Phase progress</h2><div class="phases">${phases}</div></div>
+  </div>
+  <div class="grid g32">
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <div class="spread"><h2>Session tracker</h2><div class="legend"><span><i class="done"></i>Done</span><span><i class="next"></i>Next</span><span><i></i>To do</span></div></div>
+      <div class="heat">${heat}</div>
+      <p class="d" style="margin:0;font-size:12px;color:var(--ink-3)">Each square is one session, Monday to Friday. Click a square to tick it off or undo it.</p>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h2>Plan settings</h2>
+      <div class="field"><label for="startDate">Start date</label><input type="date" id="startDate" value="${esc(state.startDate || '')}"></div>
+      <p style="margin:0;font-size:13px;color:var(--ink-2)">Pace and finish date are measured from this date. It fills in automatically when you tick your first session.</p>
+      <div><div class="lbl">Your work</div><p style="margin:0;font-size:13px;color:var(--ink-2)"><a href="#review">${state.reviews.length} weekly review${state.reviews.length === 1 ? '' : 's'}</a> · <a href="#models">${state.models.length} model${state.models.length === 1 ? '' : 's'}</a> · <a href="#deals">${state.deals.length} deal${state.deals.length === 1 ? '' : 's'} logged</a></p></div>
+      <div><div class="lbl">Recent notes</div>${recent ? '<ul class="res">' + recent + '</ul>' : '<p style="margin:0;font-size:13px;color:var(--ink-3)">No notes yet. Add one from any session.</p>'}</div>
+    </div>
+  </div>`;
+}
+
+function vPlan() {
+  const nx = nextSession();
+  if (ui.openWeeks === null) ui.openWeeks = new Set([nx ? nx.week : 16]);
+  const f = ui.planFilter;
+  const chips = [['all', 'All weeks'], ['todo', 'To do'], ['done', 'Done']].map(([k, t]) => `<button class="chip" data-plan-filter="${k}" aria-pressed="${f === k}">${t}</button>`).join('');
+  const weeks = W.map(w => {
+    let ss = S.filter(s => s.week === w.n);
+    if (f === 'todo') ss = ss.filter(s => !state.done[s.n]);
+    if (f === 'done') ss = ss.filter(s => state.done[s.n]);
+    if (!ss.length) return '';
+    const wd = weekDone(w.n);
+    const rows = ss.map(s => {
+      const nCount = state.notes.filter(n => +n.session === s.n).length;
+      const qCount = state.questions.filter(q => +q.session === s.n && q.status !== 'resolved').length;
+      return `<div class="sess ${state.done[s.n] ? 'isdone' : ''}">
+        <button class="check" role="checkbox" aria-checked="${!!state.done[s.n]}" aria-label="Mark Day ${s.n} done" data-toggle="${s.n}">${CHECK_SVG}</button>
+        <div class="sbody">
+          <div class="spread"><span class="stitle">Day ${s.n} · ${esc(s.topic)}</span>
+            <span class="row">${state.done[s.n] ? `<span class="pill good">Done ${esc(fmtDate(state.done[s.n]))}</span>` : (nx && nx.n === s.n ? '<span class="pill sig">Up next</span>' : '')}${nCount ? `<span class="pill acc">${nCount} note${nCount > 1 ? 's' : ''}</span>` : ''}${qCount ? `<span class="pill warn">${qCount} open</span>` : ''}</span></div>
+          <div class="cols"><div><div class="lbl">Resources</div>${resList(s.res)}</div><div><div class="lbl">Do this</div><p class="task">${esc(s.task)}</p></div></div>
+          <div class="row"><button class="btn sm" data-new-note="${s.n}">Add note</button><button class="btn sm ghost" data-new-card="${s.n}">Add flashcard</button><button class="btn sm ghost" data-new-q="${s.n}">Ask a question</button></div>
+        </div></div>`;
+    }).join('');
+    return `<details class="panel week" data-week="${w.n}" ${ui.openWeeks.has(w.n) || f !== 'all' ? 'open' : ''}>
+      <summary><div class="wnum">WEEK<b>${w.n}</b></div><div class="wbody"><h2>${esc(w.title)}</h2><span class="meta">${esc(w.phase)} · ${esc(w.goal)}</span></div>
+      <div class="wbar"><span class="mono" style="font-size:12px;color:var(--ink-3)">${wd}/5 done</span><div class="bar"><i style="width:${wd / 5 * 100}%"></i></div></div></summary>
+      ${rows}</details>`;
+  }).join('');
+  return `<div class="head"><div><div class="eyebrow">Study plan</div><h1>16 weeks, 80 sessions</h1><p class="sub">One hour a day, five days a week. Open a week to see each session’s resources and task.</p></div><div class="filters">${chips}</div></div>
+  ${weeks || '<div class="empty">Nothing here yet for this filter.</div>'}`;
+}
+
+function vNotes() {
+  const q = ui.noteQuery.toLowerCase();
+  const list = state.notes.filter(n => !q || (n.title + ' ' + n.body + ' ' + sessLabel(n.session)).toLowerCase().includes(q));
+  const items = list.map(n => `<article class="panel item">
+    <div class="spread"><h3>${esc(n.title || 'Untitled note')}</h3><span class="row"><button class="btn sm" data-edit-note="${esc(n.id)}">Edit</button><button class="btn sm ghost danger" data-del="notes:${esc(n.id)}">Delete</button></span></div>
+    <span class="meta">${esc(sessLabel(n.session))} · ${esc(fmtDate(n.updatedAt || n.createdAt))}</span>
+    <p class="body">${esc(n.body)}</p></article>`).join('');
+  return `<div class="head"><div><div class="eyebrow">Session notes</div><h1>Notes</h1><p class="sub">Write 3–5 bullets in your own words at the end of each session. Link each note to the session it came from.</p></div>
+  <div class="row">${cap.downloads && state.notes.length ? '<button class="btn" data-export-notes="1">Export to Word</button>' : ''}<button class="btn primary" data-new-note="">New note</button></div></div>
+  <input type="search" id="noteSearch" placeholder="Search notes" value="${esc(ui.noteQuery)}" aria-label="Search notes">
+  <div class="list">${items || `<div class="empty">${state.notes.length ? 'No notes match your search.' : 'No notes yet. Click “New note,” or use “Add note” on any session in the study plan.'}</div>`}</div>`;
+}
+
+function allCards() {
+  const mine = state.cards.map(c => Object.assign({ box: 1, due: '' }, c));
+  const core = coreCards.map(c => Object.assign({}, c, state.coreBoxes[c.id] || { box: 1, due: '' }));
+  if (ui.deck === 'mine') return mine;
+  if (ui.deck === 'core') return core;
+  return mine.concat(core);
+}
+function dueCards() { const t = today(); return allCards().filter(c => !c.due || c.due <= t); }
+async function grade(card, g) {
+  let box = card.box || 1;
+  box = g === 'again' ? 1 : g === 'good' ? Math.min(5, box + 1) : Math.min(5, box + 2);
+  const d = new Date(); d.setDate(d.getDate() + BOXDAYS[box]);
+  const due = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  ui.flipped = false;
+  if (card.core) { state.coreBoxes[card.id] = { box, due }; render(); await saveWorkspace(); }
+  else await updateItem('cards', card.id, { box, due });
+}
+function vCards() {
+  const due = dueCards();
+  const all = allCards();
+  const counts = [1, 2, 3, 4, 5].map(b => all.filter(c => (c.box || 1) === b).length);
+  const decks = [['all', 'All cards'], ['mine', 'My cards'], ['core', 'Core terms']].map(([k, t]) => `<button class="chip" data-deck="${k}" aria-pressed="${ui.deck === k}">${t}</button>`).join('');
+  const c = due[0];
+  const study = c ? `<div class="study">
+      <div class="card3d"><div class="flash ${ui.flipped ? 'flipped' : ''}" id="flash" role="button" tabindex="0" data-flip="1" aria-label="Flashcard. Press to flip.">
+        <div class="face"><span class="tag">${c.core ? 'Core term' : esc(c.session ? sessLabel(c.session) : 'My card')} · Box ${c.box || 1}</span><div class="q">${esc(c.front)}</div><span class="tag">Click or press space to flip</span></div>
+        <div class="face back"><span class="tag">Answer</span><div class="a">${esc(c.back)}</div></div>
+      </div></div>
+      <div class="grade" ${ui.flipped ? '' : 'hidden'}>
+        <button class="btn" data-grade="again">Again<small>Back to box 1 · key 1</small></button>
+        <button class="btn" data-grade="good">Good<small>Up one box · key 2</small></button>
+        <button class="btn primary" data-grade="easy">Easy<small>Up two boxes · key 3</small></button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--ink-3)">${due.length} card${due.length === 1 ? '' : 's'} due today. Cards come back after 1, 3, 7, 14 or 30 days depending on their box.</p>
+    </div>` : `<div class="empty">Nothing due right now. Add new cards or come back tomorrow.</div>`;
+  const mine = state.cards.map(x => `<article class="panel item"><div class="spread"><h3>${esc(x.front)}</h3><span class="row"><span class="pill">Box ${x.box || 1}</span><button class="btn sm" data-edit-card="${esc(x.id)}">Edit</button><button class="btn sm ghost danger" data-del="cards:${esc(x.id)}">Delete</button></span></div><p class="body">${esc(x.back)}</p>${x.session ? `<span class="meta">${esc(sessLabel(x.session))}</span>` : ''}</article>`).join('');
+  return `<div class="head"><div><div class="eyebrow">Flashcards</div><h1>Review</h1><p class="sub">Spaced repetition with five boxes. Cards you know move up and come back less often; cards you miss come back tomorrow.</p></div>
+  <button class="btn primary" data-new-card="">New card</button></div>
+  <div class="filters">${decks}</div>
+  <div class="grid g32">
+    ${study}
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2>Boxes</h2><div class="boxes">${counts.map((n, i) => `<div><b class="mono">${n}</b><span>Box ${i + 1}</span></div>`).join('')}</div>
+    <p style="margin:0;font-size:13px;color:var(--ink-2)">The deck includes ${coreCards.length} core terms from the syllabus. Add your own from any session.</p></div>
+  </div>
+  <h2>My cards</h2>
+  <div class="list">${mine || '<div class="empty">No cards of your own yet. Click “New card” or use “Add flashcard” on a session.</div>'}</div>`;
+}
+
+function vQuestions() {
+  const f = ui.qFilter;
+  const list = state.questions.filter(q => f === 'all' || (f === 'open' ? q.status !== 'resolved' : q.status === 'resolved'));
+  const chips = [['open', 'Open'], ['resolved', 'Resolved'], ['all', 'All']].map(([k, t]) => `<button class="chip" data-q-filter="${k}" aria-pressed="${f === k}">${t}</button>`).join('');
+  const items = list.map(q => `<article class="panel item">
+    <div class="spread"><h3>${esc(q.text)}</h3><span class="row">${q.status === 'resolved' ? '<span class="pill good">Resolved</span>' : '<span class="pill warn">Open</span>'}<button class="btn sm" data-edit-q="${esc(q.id)}">${q.status === 'resolved' ? 'Edit' : 'Answer'}</button><button class="btn sm ghost danger" data-del="questions:${esc(q.id)}">Delete</button></span></div>
+    <span class="meta">${esc(sessLabel(q.session))} · ${esc(fmtDate(q.createdAt))}</span>
+    ${q.answer ? `<p class="body">${esc(q.answer)}</p>` : ''}
+    ${aiBox('q' + q.id, 'Save as answer', 'data-ai-save-q="' + esc(q.id) + '"')}
+    <div class="row">${claudeOn() && !(ai['q' + q.id] && ai['q' + q.id].busy) ? `<button class="btn sm" data-ask-q="${esc(q.id)}">${q.answer ? 'Ask Claude again' : 'Ask Claude to explain'}</button>` : ''}${q.status === 'resolved' && q.answer ? `<button class="btn sm ghost" data-q-to-card="${esc(q.id)}">Turn into flashcard</button>` : ''}</div>
+  </article>`).join('');
+  return `<div class="head"><div><div class="eyebrow">Questions</div><h1>Terms and questions to clear up</h1><p class="sub">Park anything you don’t fully understand here so it doesn’t block your session. Come back, write the answer, and turn it into a flashcard.</p></div>
+  <button class="btn primary" data-new-q="">New question</button></div>
+  <div class="filters">${chips}</div>
+  <div class="list">${items || `<div class="empty">${f === 'open' ? 'No open questions. Add one whenever a term or idea isn’t clear.' : 'Nothing here yet.'}</div>`}</div>`;
+}
+
+function vResources() {
+  const q = ui.resQuery.toLowerCase();
+  const groups = L.map(g => {
+    const items = g.items.filter(i => !q || (i.t + ' ' + g.t).toLowerCase().includes(q));
+    if (!items.length) return '';
+    return `<section class="panel rgroup"><div class="spread"><h2>${esc(g.t)}</h2><span class="pill">${items.length}</span></div><ul>${items.map(i => `<li><a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.t)}</a></li>`).join('')}</ul></section>`;
+  }).join('');
+  return `<div class="head"><div><div class="eyebrow">Resources</div><h1>Resource library</h1><p class="sub">Every link from the syllabus, grouped by topic. Links were checked on December 2, 2026.</p></div></div>
+  <input type="search" id="resSearch" placeholder="Search resources" value="${esc(ui.resQuery)}" aria-label="Search resources">
+  <div class="rgrid">${groups || '<div class="empty">No resources match your search.</div>'}</div>`;
+}
+
+// ------------------------------------------------------------ Claude (sample)
+const ai = {};
+const AI_ERR = {
+  rate_limited: 'Claude is busy or you’ve hit your usage limit. Try again in a little while.',
+  session_expired: 'Your session expired. Sign in to Claude again, then retry.',
+  refused: 'Claude declined to answer this. Try rewording it.',
+  empty_completion: 'Claude returned an empty answer. Try rewording it.',
+  prompt_too_large: 'There is too much text to send at once. Try a shorter request.',
+  upstream_error: 'The connection dropped. Try again.',
+};
+const HIDE_CODES = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+const claudeOn = () => !!settings.anthropicKey;
+let AnthropicSDK = null;
+async function claudeClient() {
+  if (!AnthropicSDK) AnthropicSDK = (await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.10.0/+esm')).default;
+  return new AnthropicSDK({ apiKey: settings.anthropicKey, dangerouslyAllowBrowser: true });
+}
+async function ask(key, prompt) {
+  if (!claudeOn()) { toast('Add your Anthropic API key in Settings first.'); return; }
+  if (ai[key] && ai[key].busy) return;
+  const st = ai[key] = { text: '', busy: true, stream: null, error: '' };
+  render();
+  try {
+    const client = await claudeClient();
+    const stream = client.beta.messages.stream({
+      model: 'claude-opus-5-5',
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'medium' },
+      messages: [{ role: 'user', content: prompt }],
+    });
+    st.stream = stream;
+    stream.on('text', (delta, snapshot) => { st.text = snapshot; const el = document.getElementById('ai-' + key); if (el) el.textContent = snapshot; });
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') { st.text = ''; st.error = 'Claude declined to answer this. Try rewording it.'; }
+    else if (msg.stop_reason === 'max_tokens') st.error = 'The answer was cut short.';
+  } catch (e) {
+    const A = AnthropicSDK;
+    if (A && e instanceof A.APIUserAbortError) { /* stopped by you */ }
+    else if (A && e instanceof A.AuthenticationError) st.error = 'Your Anthropic API key was rejected. Check it in Settings.';
+    else if (A && e instanceof A.PermissionDeniedError) st.error = 'This API key isn’t allowed to use this model.';
+    else if (A && e instanceof A.RateLimitError) st.error = 'Rate limited, or your API credit ran out. Try again shortly.';
+    else if (A && e instanceof A.APIError) st.error = 'Claude API error' + (e.status ? ' (' + e.status + ')' : '') + '. Try again.';
+    else if (!A) st.error = 'Couldn’t load the Claude library. Check your connection.';
+    else st.error = 'Couldn’t reach Claude. Check your connection.';
+  }
+  st.busy = false; st.stream = null; render();
+}
+function aiBox(key, saveLabel, saveAttr) {
+  const st = ai[key]; if (!st) return '';
+  return `<div class="ai"><span class="who">Claude</span>
+    <p class="txt" id="ai-${key}">${st.text ? esc(st.text) : (st.busy ? 'Thinking…' : '')}</p>
+    ${st.error ? `<p class="err">${esc(st.error)}</p>` : ''}
+    <div class="row">${st.busy ? `<button class="btn sm" data-ai-stop="${key}">Stop</button>` : `${st.text && saveAttr ? `<button class="btn sm primary" ${saveAttr}>${esc(saveLabel)}</button>` : ''}<button class="btn sm ghost" data-ai-dismiss="${key}">Dismiss</button>`}</div></div>`;
+}
+const TUTOR = 'You are tutoring a university student who is teaching themselves infrastructure, energy infrastructure and industrials investing, aiming for roles at infrastructure funds, private equity and investment banks. Write in plain text with no markdown headings or bold markers. Short paragraphs or simple dash bullets are fine.';
+
+// ------------------------------------------------------------ Word export (.docx)
+const xmlEsc = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function wPara(text, style) {
+  return `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}<w:r><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
+}
+async function makeDocx(blocks) {
+  if (!window.JSZip) throw new Error('nozip');
+  const map = { title: 'Title', h1: 'Heading1', h2: 'Heading2', meta: 'Meta' };
+  const body = blocks.map(b => b.type === 'p' ? String(b.text || '').split('\n').map(l => wPara(l)).join('') : wPara(b.text, map[b.type])).join('');
+  const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W_NS}><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const st = (id, name, rpr, ppr, outline) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${ppr}${outline !== undefined ? `<w:outlineLvl w:val="${outline}"/>` : ''}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W_NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
+    + st('Title', 'Title', '<w:b/><w:color w:val="0E5E66"/><w:sz w:val="48"/>', '<w:spacing w:after="200"/>')
+    + st('Heading1', 'heading 1', '<w:b/><w:color w:val="0E5E66"/><w:sz w:val="32"/>', '<w:keepNext/><w:spacing w:before="320" w:after="120"/>', 0)
+    + st('Heading2', 'heading 2', '<w:b/><w:color w:val="15201F"/><w:sz w:val="26"/>', '<w:keepNext/><w:spacing w:before="220" w:after="80"/>', 1)
+    + st('Meta', 'Meta', '<w:color w:val="6F7D7C"/><w:sz w:val="18"/>', '<w:spacing w:after="80"/>')
+    + `</w:styles>`;
+  const zip = new window.JSZip();
+  zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  zip.file('word/document.xml', doc);
+  zip.file('word/styles.xml', styles);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+async function saveFile(filename, data) {
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast('Downloaded ' + filename);
+}
+async function exportNotes() {
+  const blocks = [{ type: 'title', text: 'Session Notes' }, { type: 'meta', text: 'Infra Study Desk · exported ' + fmtDate(now()) + ' · ' + state.notes.length + ' notes' }];
+  const bySession = n => +n.session || 0;
+  const general = state.notes.filter(n => !bySession(n));
+  W.forEach(w => {
+    const ns = state.notes.filter(n => bySession(n) && S.find(s => s.n === +n.session).week === w.n).sort((a, b) => bySession(a) - bySession(b) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+    if (!ns.length) return;
+    blocks.push({ type: 'h1', text: 'Week ' + w.n + ': ' + w.title });
+    ns.forEach(n => { blocks.push({ type: 'h2', text: n.title || 'Untitled note' }, { type: 'meta', text: sessLabel(n.session) + ' · ' + fmtDate(n.updatedAt || n.createdAt) }, { type: 'p', text: n.body || '' }); });
+  });
+  if (general.length) { blocks.push({ type: 'h1', text: 'General notes' }); general.forEach(n => blocks.push({ type: 'h2', text: n.title || 'Untitled note' }, { type: 'meta', text: fmtDate(n.updatedAt || n.createdAt) }, { type: 'p', text: n.body || '' })); }
+  try { await saveFile('Session Notes.docx', await makeDocx(blocks)); } catch (e) { toast('Could not build the Word file.'); }
+}
+
+// ------------------------------------------------------------ weekly review
+const curWeek = () => { const nx = nextSession(); return nx ? nx.week : 16; };
+function weekStats(w) {
+  const ns = S.filter(s => s.week === w).map(s => s.n);
+  const inW = x => ns.includes(+x.session);
+  return {
+    done: ns.filter(n => state.done[n]).length,
+    notes: state.notes.filter(inW),
+    qOpen: state.questions.filter(q => inW(q) && q.status !== 'resolved'),
+    qRes: state.questions.filter(q => inW(q) && q.status === 'resolved'),
+    cards: state.cards.filter(inW).length,
+  };
+}
+function vReview() {
+  if (!ui.reviewWeek) ui.reviewWeek = curWeek();
+  const w = ui.reviewWeek, wk = W[w - 1], st = weekStats(w);
+  const r = state.reviews.find(x => x.id === 'w' + w);
+  const chips = W.map(x => `<button class="chip ${state.reviews.find(r2 => r2.id === 'w' + x.n) ? 'has' : ''}" data-review-week="${x.n}" aria-pressed="${x.n === w}" title="Week ${x.n}: ${esc(x.title)}">${x.n}</button>`).join('');
+  const trend = W.map(x => { const rv = state.reviews.find(r2 => r2.id === 'w' + x.n); const c = rv ? +rv.confidence || 0 : 0; return `<div title="Week ${x.n}: ${c ? c + '/5' : 'no review'}"><i class="${c ? '' : 'none'}" style="height:${c ? c * 20 : 3}%"></i><span>${x.n}</span></div>`; }).join('');
+  const dots = c => `<span class="dots" aria-label="${c} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= c ? 'on' : ''}"></i>`).join('')}</span>`;
+  const reviewHtml = r ? `<div class="rv"><div class="lbl">Confidence</div><div class="row">${dots(+r.confidence || 0)}<span class="mono" style="font-size:13px">${esc(r.confidence || '–')}/5</span></div></div>
+      ${r.learned ? `<div class="rv"><div class="lbl">What I learned</div><p>${esc(r.learned)}</p></div>` : ''}
+      ${r.unclear ? `<div class="rv"><div class="lbl">Still unclear</div><p>${esc(r.unclear)}</p></div>` : ''}
+      ${r.nextFocus ? `<div class="rv"><div class="lbl">Focus for next week</div><p>${esc(r.nextFocus)}</p></div>` : ''}
+      ${r.aiSummary ? `<div class="rv"><div class="lbl">Claude’s summary</div><p>${esc(r.aiSummary)}</p></div>` : ''}`
+    : `<div class="empty" style="padding:18px">No review for week ${w} yet. Take 10 minutes at the end of the week to write one.</div>`;
+  return `<div class="head"><div><div class="eyebrow">Weekly review</div><h1>Week ${w}: ${esc(wk.title)}</h1><p class="sub">${esc(wk.phase)} · ${esc(wk.goal)}</p></div>
+    <button class="btn primary" data-edit-review="${w}">${r ? 'Edit review' : 'Write review'}</button></div>
+  <div class="wchips" aria-label="Choose a week">${chips}</div>
+  <div class="panel"><div class="kv">
+    <div><b>${st.done}/5</b><span>Sessions done</span></div>
+    <div><b>${st.notes.length}</b><span>Notes written</span></div>
+    <div><b>${st.qRes.length}/${st.qRes.length + st.qOpen.length}</b><span>Questions resolved</span></div>
+    <div><b>${st.cards}</b><span>Cards added</span></div>
+  </div></div>
+  <div class="grid g32">
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px"><div class="spread"><h2>Your review</h2>${r ? `<span class="meta mono" style="font-size:12px;color:var(--ink-3)">Updated ${esc(fmtDate(r.updatedAt))}</span>` : ''}</div>${reviewHtml}</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2>Confidence by week</h2><div class="trend">${trend}</div><p class="hint">Bar height is your 1–5 confidence rating from each weekly review.</p></div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2>Summarize with Claude</h2>
+        <p class="hint">Claude reads this week’s topics, your notes and open questions, then writes a summary, gaps to revisit and five self-test questions.</p>
+        ${aiBox('wk' + w, 'Save to review', 'data-ai-save-wk="' + w + '"')}
+        ${claudeOn() ? (ai['wk' + w] && ai['wk' + w].busy ? '' : `<button class="btn" data-ai-week="${w}">Summarize week ${w}</button>`) : '<p class="hint">Add your Anthropic API key in <a href="#settings">Settings</a> to use this.</p>'}
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px"><h2>This week’s sessions</h2><ul class="res">${S.filter(s => s.week === w).map(s => `<li>${state.done[s.n] ? '✓' : '○'} Day ${s.n} · ${esc(s.topic)}</li>`).join('')}</ul></div>`;
+}
+function reviewDialog(w) {
+  const r = state.reviews.find(x => x.id === 'w' + w) || {};
+  openDialog(`<h2>Week ${w} review</h2><p class="hint">${esc(W[w - 1].title)}</p>
+    <div class="field"><label for="f-learned">What did I learn?</label><textarea id="f-learned" name="learned" rows="4" placeholder="3–5 bullets">${esc(r.learned || '')}</textarea></div>
+    <div class="field"><label for="f-unclear">What’s still unclear?</label><textarea id="f-unclear" name="unclear" rows="3">${esc(r.unclear || '')}</textarea></div>
+    <div class="fgrid"><div class="field"><label for="f-conf">Confidence (1–5)</label><select id="f-conf" name="confidence">${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${String(r.confidence || 3) === String(i) ? 'selected' : ''}>${i} · ${['Lost', 'Shaky', 'Okay', 'Solid', 'Could teach it'][i - 1]}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="f-next">Focus for next week</label><textarea id="f-next" name="nextFocus" rows="3">${esc(r.nextFocus || '')}</textarea></div>`,
+    d => { upsertItem('reviews', 'w' + w, Object.assign({ week: w }, d)); toast('Week ' + w + ' review saved'); });
+}
+function askWeek(w) {
+  const st = weekStats(w);
+  const topics = S.filter(s => s.week === w).map(s => `Day ${s.n}: ${s.topic} (task: ${s.task})`).join('\n');
+  const notes = st.notes.map(n => `- ${n.title}: ${n.body}`).join('\n').slice(0, 20000);
+  const qs = st.qOpen.map(q => '- ' + q.text).join('\n');
+  ask('wk' + w, `${TUTOR}\n\nThis is week ${w} of their 16-week plan: "${W[w - 1].title}". Goal: ${W[w - 1].goal}\n\nSessions this week:\n${topics}\n\nTheir session notes:\n${notes || '(no notes yet)'}\n\nTheir open questions:\n${qs || '(none)'}\n\nWrite three short sections, each starting with its label on its own line:\nSummary: 5 dash bullets on the key ideas of the week, correcting anything in their notes that is wrong.\nGaps to revisit: 2-3 dash bullets based on their notes and open questions.\nSelf-test: 5 numbered questions they should be able to answer now (no answers).\nKeep it under 350 words.`);
+}
+
+// ------------------------------------------------------------ models
+const MODEL_KINDS = ['Three-statement model', 'LBO', 'Project finance model', 'DCF / valuation', 'Utility / infra model', 'Modeling test', 'Other'];
+const MAX_UPLOAD = 25 * 1024 * 1024;
+function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function vModels() {
+  const items = state.models.map(m => {
+    const link = safeUrl(m.link);
+    return `<article class="panel item"><div class="spread"><h3>${esc(m.name)}</h3><span class="row"><span class="pill acc">${esc(m.kind || 'Model')}</span>${m.version ? `<span class="pill">${esc(m.version)}</span>` : ''}</span></div>
+    <span class="meta">${esc(sessLabel(m.session))}${m.filename ? ' · ' + esc(m.filename) + ' · ' + fmtSize(m.size || 0) : ''} · ${esc(fmtDate(m.createdAt))}</span>
+    ${m.notes ? `<p class="body">${esc(m.notes)}</p>` : ''}
+    <div class="row">${m.path ? `<button class="btn sm" data-dl-model="${esc(m.id)}">Download file</button>` : ''}${link ? `<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open link</a>` : ''}<button class="btn sm ghost" data-edit-model="${esc(m.id)}">Edit details</button><button class="btn sm ghost danger" data-del-model="${esc(m.id)}">Delete</button></div></article>`;
+  }).join('');
+  const kinds = MODEL_KINDS.map(k => ({ k, n: state.models.filter(m => m.kind === k).length })).filter(x => x.n);
+  return `<div class="head"><div><div class="eyebrow">Models</div><h1>Your Excel models</h1><p class="sub">Keep every model you build in one place: the three-statement model, the LBO, the solar project finance model and every timed test. Upload the file (.xlsx, .xlsm, .csv or .pdf, up to 25 MB; it’s saved to your GitHub memory repo) or paste a OneDrive or Google Drive link.</p></div>
+    <button class="btn primary" data-new-model="1">Add model</button></div>
+  ${kinds.length ? `<div class="row">${kinds.map(x => `<span class="pill">${esc(x.k)} · ${x.n}</span>`).join('')}</div>` : ''}
+  <div class="list">${items || '<div class="empty">No models yet. Your first one is the three-statement model in Week 11. Click “Add model” to upload it.</div>'}</div>`;
+}
+function modelDialog(m) {
+  openDialog(`<h2>${m ? 'Edit model' : 'Add a model'}</h2>
+    <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" name="name" required maxlength="140" value="${esc(m ? m.name : '')}" placeholder="e.g. 100 MW solar project finance model"></div>
+    <div class="fgrid"><div class="field"><label for="f-kind">Type</label><select id="f-kind" name="kind">${MODEL_KINDS.map(k => `<option ${m && m.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-version">Version</label><input type="text" id="f-version" name="version" maxlength="40" value="${esc(m ? m.version || '' : '')}" placeholder="e.g. v2, timed attempt 1"></div></div>
+    <div class="field"><label for="f-session">Session</label><select id="f-session" name="session">${sessOptions(m ? m.session : '')}</select></div>
+    ${m ? '' : `<div class="field"><label for="f-file">File (.xlsx, .xlsm, .csv or .pdf, up to 25 MB)</label><input type="file" id="f-file" name="file" accept=".xlsx,.xlsm,.xls,.csv,.pdf">${ghOn() ? '' : '<p class="hint">Uploading needs GitHub connected in Settings. You can still save a link.</p>'}</div>`}
+    <div class="field"><label for="f-link">Or a link (OneDrive, Google Drive)</label><input type="text" id="f-link" name="link" maxlength="600" value="${esc(m ? m.link || '' : '')}" placeholder="https://"></div>
+    <div class="field"><label for="f-mnotes">Notes</label><textarea id="f-mnotes" name="notes" rows="3" placeholder="What it shows, what you’d improve">${esc(m ? m.notes || '' : '')}</textarea></div>`,
+    (d, fd) => {
+      delete d.file;
+      if (d.link && !safeUrl(d.link)) { toast('Links need to start with https://'); return; }
+      if (m) { updateItem('models', m.id, d); toast('Model updated'); return; }
+      uploadModel(d, fd.get('file'));
+    });
+}
+async function uploadModel(meta, file) {
+  const id = uid();
+  if (file && file.size) {
+    if (!/\.(xlsx|xlsm|xls|csv|pdf)$/i.test(file.name)) { toast('Use an Excel, .csv or .pdf file.'); return; }
+    if (!ghOn()) { toast('Connect GitHub in Settings to upload files, or save a link instead.'); return; }
+    if (file.size > MAX_UPLOAD) { toast('That file is over 25 MB. Save a link to it instead.'); return; }
+    const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
+    const path = `${BASE()}/models/files/${id}-${safe}`;
+    toast('Uploading ' + file.name + '…');
+    const b64 = bytesToB64(new Uint8Array(await file.arrayBuffer()));
+    await ghPut(path, b64, `study: upload model file ${file.name}`);
+    if (!gh.shas[path]) return; // upload failed; the error was shown
+    Object.assign(meta, { filename: file.name, size: file.size, path });
+  } else if (!meta.link) { toast('Add a file or a link.'); return; }
+  await upsertItem('models', id, meta);
+  toast('Model saved');
+}
+async function downloadModel(m) {
+  if (!ghOn()) { toast('Connect GitHub in Settings to download files.'); return; }
+  try { await saveFile(m.filename || m.path.split('/').pop(), await ghBlob(m.path)); }
+  catch (e) { toast(ghMessage(e)); }
+}
+async function deleteModel(id) {
+  const m = state.models.find(x => x.id === id);
+  await deleteItem('models', id);
+  if (m && m.path) ghDelete(m.path, `study: delete model file ${m.filename || ''}`);
+}
+
+// ------------------------------------------------------------ deal log
+const DEAL_SECTORS = ['Power & utilities', 'Renewables & storage', 'Midstream', 'Digital infrastructure', 'Transport', 'Water & waste', 'Social infrastructure', 'Industrials', 'Other'];
+const DEAL_STATUS = ['Rumored', 'Announced', 'Pending approvals', 'Closed', 'Terminated'];
+const WRITEUP = ['Idea', 'Drafting', 'Done'];
+const DEAL_FIELDS = [
+  ['summary', '1. Deal summary', 'Buyer, seller, asset, price, enterprise value, multiple, date, status'],
+  ['asset', '2. The asset', 'What it is, how it makes money (regulated, contracted, GDP-linked, merchant), key metrics'],
+  ['sellerWhy', '3. Why the seller sold', 'Capital needs, strategy change, fund life, valuation'],
+  ['thesis', '4. Why the buyer bought', '3 reasons: growth, cash flow quality, value creation, strategic fit'],
+  ['valuation', '5. Valuation', 'Implied multiples vs. comps and precedents; premium paid'],
+  ['financing', '6. Financing', 'Equity vs. debt, sources & uses, notable terms'],
+  ['risks', '7. Risks and mitigants', 'Regulatory, construction, volume, counterparty, rates, exit'],
+  ['process', '8. Process and lifecycle', 'How it was sourced, how competitive, approvals, timeline'],
+  ['view', '9. My view', 'Would I do this deal? At what price? What would change my mind?'],
+  ['sources', '10. Sources', 'Press releases, SEC filings, PitchBook, news'],
+];
+const dealFilled = d => DEAL_FIELDS.filter(([k]) => (d[k] || '').trim()).length;
+function vDeals() {
+  const done = state.deals.filter(d => d.writeup === 'Done').length;
+  const items = state.deals.map(d => {
+    const f = dealFilled(d);
+    return `<article class="panel item"><div class="spread"><h3>${esc(d.name)}</h3><span class="row"><span class="pill">${esc(d.status || 'Announced')}</span><span class="pill ${d.writeup === 'Done' ? 'good' : d.writeup === 'Drafting' ? 'sig' : ''}">Write-up: ${esc(d.writeup || 'Idea')}</span></span></div>
+      <span class="meta">${esc([d.buyer && 'Buyer: ' + d.buyer, d.seller && 'Seller: ' + d.seller, d.value, d.sector, d.announced && fmtDate(d.announced)].filter(Boolean).join(' · '))}</span>
+      <div class="row"><div class="bar" style="width:160px"><i style="width:${f * 10}%"></i></div><span class="mono" style="font-size:12px;color:var(--ink-3)">${f}/10 sections</span></div>
+      ${d.summary ? `<p class="body">${esc(d.summary.length > 280 ? d.summary.slice(0, 280) + '…' : d.summary)}</p>` : ''}
+      ${aiBox('dl' + d.id, '', '')}
+      <div class="row"><button class="btn sm" data-edit-deal="${esc(d.id)}">Open write-up</button>${cap.downloads ? `<button class="btn sm ghost" data-export-deal="${esc(d.id)}">Export to Word</button>` : ''}${claudeOn() && f >= 3 && !(ai['dl' + d.id] && ai['dl' + d.id].busy) ? `<button class="btn sm ghost" data-ai-deal="${esc(d.id)}">Get feedback from Claude</button>` : ''}<button class="btn sm ghost danger" data-del="deals:${esc(d.id)}">Delete</button></div></article>`;
+  }).join('');
+  return `<div class="head"><div><div class="eyebrow">Deal log</div><h1>Deals and write-ups</h1><p class="sub">Log every deal you follow and turn the best ones into write-ups using the 10-section template from your syllabus. Aim for one new write-up every two weeks.</p></div>
+    <button class="btn primary" data-new-deal="1">Log a deal</button></div>
+  <div class="panel"><div class="kv"><div><b>${state.deals.length}</b><span>Deals logged</span></div><div><b>${done}</b><span>Write-ups done</span></div><div><b>${state.deals.filter(d => d.writeup === 'Drafting').length}</b><span>Drafting</span></div><div><b>${new Set(state.deals.map(d => d.sector).filter(Boolean)).size}</b><span>Sectors covered</span></div></div></div>
+  <div class="list">${items || '<div class="empty">No deals yet. Start with the Blackstone × TXNM deal from your deck, then pick one from your PitchBook screen in Week 15.</div>'}</div>`;
+}
+function dealDialog(d) {
+  d = d || {};
+  openDialog(`<h2>${d.id ? esc(d.name) : 'Log a deal'}</h2>
+    <div class="field"><label for="f-dname">Deal name</label><input type="text" id="f-dname" name="name" required maxlength="160" value="${esc(d.name || '')}" placeholder="e.g. Blackstone Infrastructure × TXNM Energy"></div>
+    <div class="fgrid">
+      <div class="field"><label for="f-buyer">Buyer</label><input type="text" id="f-buyer" name="buyer" maxlength="160" value="${esc(d.buyer || '')}"></div>
+      <div class="field"><label for="f-seller">Seller / target</label><input type="text" id="f-seller" name="seller" maxlength="160" value="${esc(d.seller || '')}"></div>
+      <div class="field"><label for="f-value">Value</label><input type="text" id="f-value" name="value" maxlength="80" value="${esc(d.value || '')}" placeholder="e.g. ~$11.5B EV"></div>
+      <div class="field"><label for="f-announced">Announced</label><input type="date" id="f-announced" name="announced" value="${esc(d.announced || '')}"></div>
+      <div class="field"><label for="f-sector">Sector</label><select id="f-sector" name="sector">${DEAL_SECTORS.map(s => `<option ${d.sector === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label for="f-status">Status</label><select id="f-status" name="status">${DEAL_STATUS.map(s => `<option ${(d.status || 'Announced') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label for="f-writeup">Write-up</label><select id="f-writeup" name="writeup">${WRITEUP.map(s => `<option ${(d.writeup || 'Idea') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    </div>
+    ${DEAL_FIELDS.map(([k, label, hint]) => `<div class="field"><label for="f-${k}">${label}</label><textarea id="f-${k}" name="${k}" rows="3" placeholder="${esc(hint)}">${esc(d[k] || '')}</textarea></div>`).join('')}`,
+    v => { if (d.id) { updateItem('deals', d.id, v); toast('Deal saved'); } else { addItem('deals', v); toast('Deal logged'); } }, true);
+}
+async function exportDeal(d) {
+  const blocks = [{ type: 'title', text: d.name }, { type: 'meta', text: [d.buyer && 'Buyer: ' + d.buyer, d.seller && 'Seller: ' + d.seller, d.value, d.sector, d.status, d.announced && 'Announced ' + fmtDate(d.announced)].filter(Boolean).join(' · ') }];
+  DEAL_FIELDS.forEach(([k, label]) => { if ((d[k] || '').trim()) blocks.push({ type: 'h2', text: label }, { type: 'p', text: d[k] }); });
+  try { await saveFile((d.name || 'Deal').replace(/[\\/:*?"<>|]/g, '-').slice(0, 80) + ' write-up.docx', await makeDocx(blocks)); } catch (e) { toast('Could not build the Word file.'); }
+}
+function askDeal(d) {
+  const body = DEAL_FIELDS.map(([k, label]) => `${label}:\n${(d[k] || '(empty)').trim()}`).join('\n\n').slice(0, 30000);
+  ask('dl' + d.id, `${TUTOR}\n\nReview their deal write-up like a senior associate at an infrastructure fund would. Deal: ${d.name}. Buyer: ${d.buyer || '?'}. Seller/target: ${d.seller || '?'}. Value: ${d.value || '?'}.\n\n${body}\n\nGive: 1) the two strongest parts, 2) the three most important things to fix or add (be specific, name the section), 3) one question an interviewer would likely ask about this deal. Do not invent facts about the deal; if you are unsure of a fact they state, say it should be checked. Under 300 words.`);
+}
+
+function vSettings() {
+  const s = settings;
+  const status = !ghOn() ? '<span class="pill warn">Not connected</span>' : gh.connected && !gh.error ? '<span class="pill good">Connected</span>' : `<span class="pill warn">${esc(gh.error || 'Not connected')}</span>`;
+  return `<div class="head"><div><div class="eyebrow">Settings</div><h1>Connections</h1><p class="sub">Your study data is saved as files in your private GitHub memory repo, under <span class="mono">${esc(BASE())}/</span>. Keys are stored only in this browser. Don’t save them on a shared computer.</p></div>${status}</div>
+  <div class="grid g2">
+    <form class="panel" id="ghForm" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
+      <h2>GitHub memory repo</h2>
+      <div class="fgrid">
+        <div class="field"><label for="s-owner">GitHub username</label><input type="text" id="s-owner" value="${esc(s.owner)}" placeholder="your-username" required></div>
+        <div class="field"><label for="s-repo">Repository</label><input type="text" id="s-repo" value="${esc(s.repo)}" placeholder="memory" required></div>
+        <div class="field"><label for="s-branch">Branch</label><input type="text" id="s-branch" value="${esc(s.branch)}" placeholder="main"></div>
+        <div class="field"><label for="s-base">Folder in the repo</label><input type="text" id="s-base" value="${esc(s.base)}" placeholder="study/infra-syllabus"></div>
+      </div>
+      <div class="field"><label for="s-token">Fine-grained access token</label><input type="password" id="s-token" value="${esc(s.token)}" placeholder="github_pat_…"></div>
+      <p class="hint">Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>: Repository access → Only select repositories → your memory repo; Repository permissions → Contents → Read and write. Nothing else.</p>
+      <div class="row"><button class="btn primary" type="submit">Save and connect</button>${ghOn() ? '<button class="btn" type="button" data-pull="1">Reload from GitHub</button>' : ''}</div>
+    </form>
+    <form class="panel" id="aiForm" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
+      <h2>Claude</h2>
+      <div class="field"><label for="s-akey">Anthropic API key</label><input type="password" id="s-akey" value="${esc(s.anthropicKey)}" placeholder="sk-ant-…"></div>
+      <p class="hint">Powers “Ask Claude,” weekly summaries and deal feedback, using Claude Opus 5.5. Billed to your Anthropic account per use (usually a few cents per answer). Create a key in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic Console</a> and set a monthly spend limit there.</p>
+      <div class="row"><button class="btn primary" type="submit">Save key</button>${claudeOn() ? '<span class="pill good">Key saved</span>' : ''}</div>
+    </form>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <h2>Backup</h2>
+    <p class="hint">GitHub keeps the full history of every change. You can also keep a single-file backup.</p>
+    <div class="row"><button class="btn" data-backup="1">Download backup (.json)</button><label class="btn" for="restoreFile">Restore from backup</label><input type="file" id="restoreFile" accept=".json" hidden><button class="btn ghost danger" data-forget="1">Remove keys from this browser</button></div>
+  </div>`;
+}
+
+const VIEWS = { settings: vSettings, overview: vOverview, plan: vPlan, notes: vNotes, cards: vCards, questions: vQuestions, review: vReview, models: vModels, deals: vDeals, resources: vResources };
+function render() {
+  const active = document.activeElement;
+  const activeId = active && active.id;
+  const caret = active && 'selectionStart' in active ? active.selectionStart : null;
+  if (view === 'plan') document.querySelectorAll('details.week').forEach(d => { const n = +d.dataset.week; if (d.open) ui.openWeeks.add(n); else ui.openWeeks.delete(n); });
+  $('#view').innerHTML = VIEWS[view]();
+  renderRail();
+  if (activeId) { const el = document.getElementById(activeId); if (el && el !== document.body) { el.focus(); if (caret !== null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch (e) {} } }
+}
+function route() { const h = location.hash.slice(1); view = VIEWS[h] ? h : 'overview'; render(); window.scrollTo(0, 0); }
+
+// ------------------------------------------------------------ dialogs
+const dlg = $('#dlg'), form = $('#dlgForm');
+function sessOptions(sel) {
+  return '<option value="">General (no session)</option>' + W.map(w => `<optgroup label="Week ${w.n}: ${esc(w.title)}">` + S.filter(s => s.week === w.n).map(s => `<option value="${s.n}" ${String(sel) === String(s.n) ? 'selected' : ''}>Day ${s.n} · ${esc(s.topic)}</option>`).join('') + '</optgroup>').join('');
+}
+function openDialog(html, onSave, wide) {
+  dlg.classList.toggle('wide', !!wide);
+  form.innerHTML = html + `<div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div>`;
+  form.onsubmit = e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    const fd = new FormData(form); const data = {}; fd.forEach((v, k) => { if (typeof v === 'string') data[k] = v.trim(); });
+    onSave(data, fd);
+  };
+  dlg.showModal();
+  const first = form.querySelector('input, textarea'); if (first) first.focus();
+}
+function noteDialog(n, session) {
+  openDialog(`<h2>${n ? 'Edit note' : 'New session note'}</h2>
+    <div class="field"><label for="f-session">Session</label><select id="f-session" name="session">${sessOptions(n ? n.session : session)}</select></div>
+    <div class="field"><label for="f-title">Title</label><input type="text" id="f-title" name="title" required maxlength="140" value="${esc(n ? n.title : '')}" placeholder="e.g. How the three statements link"></div>
+    <div class="field"><label for="f-body">Note</label><textarea id="f-body" name="body" rows="8" placeholder="3–5 bullets in your own words">${esc(n ? n.body : '')}</textarea></div>`,
+    d => { if (n) { updateItem('notes', n.id, d); toast('Note updated'); } else { addItem('notes', d); toast('Note saved'); } });
+}
+function cardDialog(c, session, prefill) {
+  openDialog(`<h2>${c ? 'Edit flashcard' : 'New flashcard'}</h2>
+    <div class="field"><label for="f-session">Session</label><select id="f-session" name="session">${sessOptions(c ? c.session : session)}</select></div>
+    <div class="field"><label for="f-front">Front (term or question)</label><input type="text" id="f-front" name="front" required maxlength="200" value="${esc(c ? c.front : (prefill ? prefill.front : ''))}"></div>
+    <div class="field"><label for="f-back">Back (answer)</label><textarea id="f-back" name="back" rows="5" required>${esc(c ? c.back : (prefill ? prefill.back : ''))}</textarea></div>`,
+    d => { if (c) { updateItem('cards', c.id, d); toast('Card updated'); } else { addItem('cards', Object.assign({ box: 1, due: '' }, d)); toast('Card added'); } });
+}
+function qDialog(q, session) {
+  openDialog(`<h2>${q ? 'Question' : 'New question or term'}</h2>
+    <div class="field"><label for="f-session">Session</label><select id="f-session" name="session">${sessOptions(q ? q.session : session)}</select></div>
+    <div class="field"><label for="f-text">What isn’t clear?</label><input type="text" id="f-text" name="text" required maxlength="240" value="${esc(q ? q.text : '')}" placeholder="e.g. Why does a utility trade on P/E instead of EV/EBITDA?"></div>
+    <div class="field"><label for="f-answer">Answer (fill in once you’ve figured it out)</label><textarea id="f-answer" name="answer" rows="5">${esc(q ? q.answer || '' : '')}</textarea></div>
+    <div class="field"><label for="f-status">Status</label><select id="f-status" name="status"><option value="open" ${!q || q.status !== 'resolved' ? 'selected' : ''}>Open</option><option value="resolved" ${q && q.status === 'resolved' ? 'selected' : ''}>Resolved</option></select></div>`,
+    d => { if (q) { updateItem('questions', q.id, d); toast('Question updated'); } else { addItem('questions', d); toast('Question saved'); } });
+}
+function confirmDelete(kind, id) {
+  const label = { notes: 'note', cards: 'flashcard', questions: 'question', deals: 'deal', reviews: 'review' }[kind];
+  openDialog(`<h2>Delete this ${label}?</h2><p style="margin:0;color:var(--ink-2)">This can’t be undone.</p>`, () => { deleteItem(kind, id); toast(label[0].toUpperCase() + label.slice(1) + ' deleted'); });
+  form.querySelector('button[value="save"]').textContent = 'Delete';
+}
+
+// ------------------------------------------------------------ events
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a, [data-flip]');
+  if (!t) return;
+  const ds = t.dataset;
+  if (ds.toggle) { e.preventDefault(); toggleDone(+ds.toggle); }
+  else if ('newNote' in ds) noteDialog(null, ds.newNote);
+  else if ('newCard' in ds) cardDialog(null, ds.newCard);
+  else if ('newQ' in ds) qDialog(null, ds.newQ);
+  else if (ds.editNote) noteDialog(state.notes.find(x => x.id === ds.editNote));
+  else if (ds.editCard) cardDialog(state.cards.find(x => x.id === ds.editCard));
+  else if (ds.editQ) qDialog(state.questions.find(x => x.id === ds.editQ));
+  else if (ds.del) { const [k, id] = ds.del.split(':'); confirmDelete(k, id); }
+  else if (ds.planFilter) { ui.planFilter = ds.planFilter; render(); }
+  else if (ds.qFilter) { ui.qFilter = ds.qFilter; render(); }
+  else if (ds.deck) { ui.deck = ds.deck; ui.flipped = false; render(); }
+  else if (ds.grade) { const c = dueCards()[0]; if (c) grade(c, ds.grade); }
+  else if (ds.qToCard) { const q = state.questions.find(x => x.id === ds.qToCard); if (q) cardDialog(null, q.session, { front: q.text, back: q.answer }); }
+  else if (ds.openNote) { /* handled by hash */ }
+  else if (ds.exportNotes) exportNotes();
+  else if (ds.pull) connect({ announce: true });
+  else if (ds.backup) saveFile('study-desk-backup-' + today() + '.json', new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  else if (ds.forget) { settings.token = ''; settings.anthropicKey = ''; saveSettings(); gh.connected = false; syncBadge(); render(); toast('Keys removed from this browser'); }
+  else if (ds.askQ) { const q = state.questions.find(x => x.id === ds.askQ); if (q) ask('q' + q.id, `${TUTOR}\n\nThey are on: ${sessLabel(q.session)}. Explain this clearly for a beginner:\n\n"${q.text}"\n\nStart with a one-sentence answer or definition. Then explain in plain language in under 220 words, with a short numeric example if it helps. End with one line starting "Remember:" that they could put on a flashcard.`); }
+  else if (ds.aiSaveQ) { const st = ai['q' + ds.aiSaveQ]; if (st && st.text) { updateItem('questions', ds.aiSaveQ, { answer: st.text, status: 'resolved' }); delete ai['q' + ds.aiSaveQ]; toast('Answer saved and marked resolved'); } }
+  else if (ds.aiStop) { const st = ai[ds.aiStop]; if (st && st.stream) st.stream.abort(); }
+  else if (ds.aiDismiss) { delete ai[ds.aiDismiss]; render(); }
+  else if (ds.reviewWeek) { ui.reviewWeek = +ds.reviewWeek; render(); }
+  else if (ds.editReview) reviewDialog(+ds.editReview);
+  else if (ds.aiWeek) askWeek(+ds.aiWeek);
+  else if (ds.aiSaveWk) { const w = +ds.aiSaveWk, st = ai['wk' + w]; if (st && st.text) { upsertItem('reviews', 'w' + w, { week: w, aiSummary: st.text }); delete ai['wk' + w]; toast('Summary saved to week ' + w); } }
+  else if (ds.newModel) modelDialog(null);
+  else if (ds.editModel) modelDialog(state.models.find(x => x.id === ds.editModel));
+  else if (ds.dlModel) { const m = state.models.find(x => x.id === ds.dlModel); if (m) downloadModel(m); }
+  else if (ds.delModel) { const id = ds.delModel; openDialog('<h2>Delete this model?</h2><p style="margin:0;color:var(--ink-2)">The uploaded file is deleted too. This can’t be undone.</p>', () => { deleteModel(id); toast('Model deleted'); }); form.querySelector('button[value="save"]').textContent = 'Delete'; }
+  else if (ds.newDeal) dealDialog(null);
+  else if (ds.editDeal) dealDialog(state.deals.find(x => x.id === ds.editDeal));
+  else if (ds.exportDeal) { const d = state.deals.find(x => x.id === ds.exportDeal); if (d) exportDeal(d); }
+  else if (ds.aiDeal) { const d = state.deals.find(x => x.id === ds.aiDeal); if (d) askDeal(d); }
+  else if (ds.flip) { ui.flipped = !ui.flipped; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'noteSearch') { ui.noteQuery = e.target.value; render(); }
+  if (e.target.id === 'resSearch') { ui.resQuery = e.target.value; render(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'ghForm') {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    Object.assign(settings, { owner: v('s-owner'), repo: v('s-repo'), branch: v('s-branch') || 'main', base: v('s-base') || 'study/infra-syllabus', token: v('s-token') });
+    saveSettings(); gh.error = ''; connect({ announce: true });
+  } else if (e.target.id === 'aiForm') {
+    e.preventDefault();
+    settings.anthropicKey = document.getElementById('s-akey').value.trim(); saveSettings(); render();
+    toast(settings.anthropicKey ? 'Anthropic key saved in this browser' : 'Anthropic key removed');
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'restoreFile' && e.target.files[0]) {
+    e.target.files[0].text().then(txt => {
+      const data = JSON.parse(txt);
+      if (!data || typeof data !== 'object' || !('done' in data)) throw new Error('bad');
+      state = Object.assign(blank(), data); lsSet(); render();
+      if (ghOn()) pushAll('study: restore from backup');
+      toast('Backup restored');
+    }).catch(() => toast('That file isn’t a Study Desk backup.'));
+    e.target.value = '';
+  }
+  if (e.target.id === 'startDate') { state.startDate = e.target.value || null; render(); saveWorkspace(); toast('Start date saved'); }
+});
+document.addEventListener('keydown', e => {
+  if (view !== 'cards' || dlg.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === ' ' || (e.key === 'Enter' && document.activeElement.id === 'flash')) { e.preventDefault(); ui.flipped = !ui.flipped; render(); }
+  else if (ui.flipped && ['1', '2', '3'].includes(e.key)) { const c = dueCards()[0]; if (c) grade(c, ['again', 'good', 'easy'][+e.key - 1]); }
+});
+window.addEventListener('hashchange', route);
+route();
+syncBadge();
+if (ghOn()) connect(); else if (!location.hash) setTimeout(() => toast('Connect your GitHub memory repo in Settings to sync across devices.'), 800);
+})();
+</script>
